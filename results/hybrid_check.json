@@ -1,0 +1,304 @@
+{
+ "real": [
+  {
+   "id": "A1",
+   "sort": 0.558,
+   "hybrid": 0.295,
+   "dp_prep": 0.927,
+   "table": 51.713,
+   "query": 0.041,
+   "breakeven": 201
+  },
+  {
+   "id": "A2",
+   "sort": 0.391,
+   "hybrid": 0.206,
+   "dp_prep": 3.405,
+   "table": 55.056,
+   "query": 0.039,
+   "breakeven": 327
+  },
+  {
+   "id": "A3",
+   "sort": 0.464,
+   "hybrid": 0.367,
+   "dp_prep": 7.266,
+   "table": 53.51,
+   "query": 0.041,
+   "breakeven": 163
+  },
+  {
+   "id": "A4",
+   "sort": 0.612,
+   "hybrid": 0.543,
+   "dp_prep": 12.877,
+   "table": 46.153,
+   "query": 0.04,
+   "breakeven": 91
+  },
+  {
+   "id": "A5",
+   "sort": 0.404,
+   "hybrid": 0.402,
+   "dp_prep": 19.283,
+   "table": 143.528,
+   "query": 0.103,
+   "breakeven": 479
+  },
+  {
+   "id": "B1",
+   "sort": 0.09,
+   "hybrid": 0.282,
+   "dp_prep": 1.332,
+   "table": 11.931,
+   "query": 0.017,
+   "breakeven": 45
+  },
+  {
+   "id": "B2",
+   "sort": 0.33,
+   "hybrid": 0.886,
+   "dp_prep": 7.125,
+   "table": 45.656,
+   "query": 0.046,
+   "breakeven": 54
+  },
+  {
+   "id": "B3",
+   "sort": 0.436,
+   "hybrid": 0.443,
+   "dp_prep": 7.978,
+   "table": 59.879,
+   "query": 0.052,
+   "breakeven": 152
+  },
+  {
+   "id": "B4",
+   "sort": 1.035,
+   "hybrid": 0.893,
+   "dp_prep": 17.333,
+   "table": 123.248,
+   "query": 0.092,
+   "breakeven": 153
+  },
+  {
+   "id": "B5",
+   "sort": 1.023,
+   "hybrid": 0.974,
+   "dp_prep": 20.634,
+   "table": 143.039,
+   "query": 0.126,
+   "breakeven": 167
+  }
+ ],
+ "scale": [
+  {
+   "seed": 0,
+   "R": 60,
+   "sort": 316.358,
+   "hybrid": 239.273,
+   "dp_prep": 1238.007,
+   "nodes": 6501,
+   "left": 74423,
+   "n": 131500,
+   "method": "B&B"
+  },
+  {
+   "seed": 0,
+   "R": 100,
+   "sort": 316.358,
+   "hybrid": 168.562,
+   "dp_prep": 2578.918,
+   "nodes": 1,
+   "left": 81000,
+   "n": 131500,
+   "method": "B&B"
+  },
+  {
+   "seed": 1,
+   "R": 60,
+   "sort": 160.444,
+   "hybrid": 188.328,
+   "dp_prep": 1472.195,
+   "nodes": 6283,
+   "left": 74439,
+   "n": 131500,
+   "method": "B&B"
+  },
+  {
+   "seed": 1,
+   "R": 100,
+   "sort": 160.444,
+   "hybrid": 186.006,
+   "dp_prep": 2579.936,
+   "nodes": 1,
+   "left": 81151,
+   "n": 131500,
+   "method": "B&B"
+  },
+  {
+   "seed": 2,
+   "R": 60,
+   "sort": 164.513,
+   "hybrid": 159.478,
+   "dp_prep": 1422.078,
+   "nodes": 4761,
+   "left": 74531,
+   "n": 131500,
+   "method": "B&B"
+  },
+  {
+   "seed": 2,
+   "R": 100,
+   "sort": 164.513,
+   "hybrid": 177.906,
+   "dp_prep": 2216.929,
+   "nodes": 1,
+   "left": 80914,
+   "n": 131500,
+   "method": "B&B"
+  }
+ ],
+ "hard": [
+  {
+   "n": 100,
+   "seed": 1,
+   "hybrid": 62.509,
+   "dp_prep": 1.025,
+   "method": "B&B"
+  },
+  {
+   "n": 100,
+   "seed": 2,
+   "hybrid": 40.599,
+   "dp_prep": 0.901,
+   "method": "B&B"
+  },
+  {
+   "n": 100,
+   "seed": 3,
+   "hybrid": 58.488,
+   "dp_prep": 0.777,
+   "method": "B&B"
+  },
+  {
+   "n": 100,
+   "seed": 4,
+   "hybrid": 94.65,
+   "dp_prep": 1.304,
+   "method": "DP(안전장치)"
+  },
+  {
+   "n": 100,
+   "seed": 5,
+   "hybrid": 89.066,
+   "dp_prep": 0.897,
+   "method": "DP(안전장치)"
+  },
+  {
+   "n": 300,
+   "seed": 1,
+   "hybrid": 94.339,
+   "dp_prep": 2.709,
+   "method": "DP(안전장치)"
+  },
+  {
+   "n": 300,
+   "seed": 2,
+   "hybrid": 93.624,
+   "dp_prep": 2.309,
+   "method": "DP(안전장치)"
+  },
+  {
+   "n": 300,
+   "seed": 3,
+   "hybrid": 88.218,
+   "dp_prep": 2.769,
+   "method": "DP(안전장치)"
+  },
+  {
+   "n": 300,
+   "seed": 4,
+   "hybrid": 82.823,
+   "dp_prep": 2.41,
+   "method": "DP(안전장치)"
+  },
+  {
+   "n": 300,
+   "seed": 5,
+   "hybrid": 94.882,
+   "dp_prep": 2.148,
+   "method": "DP(안전장치)"
+  },
+  {
+   "n": 1000,
+   "seed": 1,
+   "hybrid": 102.888,
+   "dp_prep": 9.545,
+   "method": "DP(안전장치)"
+  },
+  {
+   "n": 1000,
+   "seed": 2,
+   "hybrid": 112.229,
+   "dp_prep": 9.47,
+   "method": "DP(안전장치)"
+  },
+  {
+   "n": 1000,
+   "seed": 3,
+   "hybrid": 110.619,
+   "dp_prep": 9.978,
+   "method": "DP(안전장치)"
+  },
+  {
+   "n": 1000,
+   "seed": 4,
+   "hybrid": 104.243,
+   "dp_prep": 8.706,
+   "method": "DP(안전장치)"
+  },
+  {
+   "n": 1000,
+   "seed": 5,
+   "hybrid": 103.254,
+   "dp_prep": 8.688,
+   "method": "DP(안전장치)"
+  },
+  {
+   "n": 3000,
+   "seed": 1,
+   "hybrid": 134.619,
+   "dp_prep": 29.516,
+   "method": "DP(안전장치)"
+  },
+  {
+   "n": 3000,
+   "seed": 2,
+   "hybrid": 132.743,
+   "dp_prep": 30.764,
+   "method": "DP(안전장치)"
+  },
+  {
+   "n": 3000,
+   "seed": 3,
+   "hybrid": 129.901,
+   "dp_prep": 32.149,
+   "method": "DP(안전장치)"
+  },
+  {
+   "n": 3000,
+   "seed": 4,
+   "hybrid": 134.652,
+   "dp_prep": 28.311,
+   "method": "DP(안전장치)"
+  },
+  {
+   "n": 3000,
+   "seed": 5,
+   "hybrid": 132.257,
+   "dp_prep": 29.664,
+   "method": "DP(안전장치)"
+  }
+ ]
+}

@@ -1,0 +1,304 @@
+{
+ "real": {
+  "runs": 3080,
+  "feasible": 1509,
+  "groups": 77,
+  "switched": 0,
+  "median": 1,
+  "p99": 645,
+  "max": 3817,
+  "max_at": [
+   "전체",
+   135
+  ],
+  "max_ms": 1.56
+ },
+ "worst": [
+  {
+   "n": 1315,
+   "sort": 4.3,
+   "hybrid": 39.3,
+   "dp": 4.2,
+   "bnb": 7294.0,
+   "bnb_done": false,
+   "method": "DP(안전장치)",
+   "cost": 8400,
+   "left": 1315
+  },
+  {
+   "n": 13150,
+   "sort": 52.9,
+   "hybrid": 107.2,
+   "dp": 58.2,
+   "bnb": 7546.2,
+   "bnb_done": false,
+   "method": "DP(안전장치)",
+   "cost": 8400,
+   "left": 13150
+  },
+  {
+   "n": 39450,
+   "sort": 134.5,
+   "hybrid": 183.3,
+   "dp": 144.6,
+   "bnb": 7141.8,
+   "bnb_done": false,
+   "method": "DP(안전장치)",
+   "cost": 8400,
+   "left": 39450
+  },
+  {
+   "n": 131500,
+   "sort": 453.0,
+   "hybrid": 570.6,
+   "dp": 524.2,
+   "bnb": 7887.4,
+   "bnb_done": false,
+   "method": "DP(안전장치)",
+   "cost": 8400,
+   "left": 131500
+  }
+ ],
+ "normal": [
+  {
+   "n": 1315,
+   "R": 40,
+   "sort": 0.3,
+   "hybrid": 0.2,
+   "dp": 1.9,
+   "nodes": 1,
+   "method": "B&B",
+   "left": 385
+  },
+  {
+   "n": 1315,
+   "R": 60,
+   "sort": 0.3,
+   "hybrid": 0.3,
+   "dp": 4.7,
+   "nodes": 19,
+   "method": "B&B",
+   "left": 837
+  },
+  {
+   "n": 1315,
+   "R": 80,
+   "sort": 0.3,
+   "hybrid": 0.4,
+   "dp": 7.8,
+   "nodes": 249,
+   "method": "B&B",
+   "left": 902
+  },
+  {
+   "n": 1315,
+   "R": 100,
+   "sort": 0.3,
+   "hybrid": 0.4,
+   "dp": 9.3,
+   "nodes": 1,
+   "method": "B&B",
+   "left": 902
+  },
+  {
+   "n": 1315,
+   "R": 120,
+   "sort": 0.3,
+   "hybrid": 0.3,
+   "dp": 10.7,
+   "nodes": 1,
+   "method": "B&B",
+   "left": 902
+  },
+  {
+   "n": 1315,
+   "R": 150,
+   "sort": 0.3,
+   "hybrid": 0.3,
+   "dp": 16.1,
+   "nodes": 7,
+   "method": "B&B",
+   "left": 985
+  },
+  {
+   "n": 13150,
+   "R": 40,
+   "sort": 3.6,
+   "hybrid": 1.4,
+   "dp": 13.2,
+   "nodes": 1,
+   "method": "B&B",
+   "left": 3096
+  },
+  {
+   "n": 13150,
+   "R": 60,
+   "sort": 3.6,
+   "hybrid": 3.0,
+   "dp": 46.0,
+   "nodes": 85,
+   "method": "B&B",
+   "left": 7532
+  },
+  {
+   "n": 13150,
+   "R": 80,
+   "sort": 3.6,
+   "hybrid": 4.7,
+   "dp": 67.3,
+   "nodes": 3125,
+   "method": "B&B",
+   "left": 8306
+  },
+  {
+   "n": 13150,
+   "R": 100,
+   "sort": 3.6,
+   "hybrid": 3.8,
+   "dp": 88.7,
+   "nodes": 1,
+   "method": "B&B",
+   "left": 8306
+  },
+  {
+   "n": 13150,
+   "R": 120,
+   "sort": 3.6,
+   "hybrid": 3.4,
+   "dp": 97.2,
+   "nodes": 1,
+   "method": "B&B",
+   "left": 8306
+  },
+  {
+   "n": 13150,
+   "R": 150,
+   "sort": 3.6,
+   "hybrid": 3.4,
+   "dp": 149.7,
+   "nodes": 33,
+   "method": "B&B",
+   "left": 10161
+  },
+  {
+   "n": 39450,
+   "R": 40,
+   "sort": 14.2,
+   "hybrid": 6.9,
+   "dp": 44.7,
+   "nodes": 1,
+   "method": "B&B",
+   "left": 9250
+  },
+  {
+   "n": 39450,
+   "R": 60,
+   "sort": 14.2,
+   "hybrid": 11.2,
+   "dp": 148.5,
+   "nodes": 175,
+   "method": "B&B",
+   "left": 22509
+  },
+  {
+   "n": 39450,
+   "R": 80,
+   "sort": 14.2,
+   "hybrid": 17.4,
+   "dp": 213.4,
+   "nodes": 10303,
+   "method": "B&B",
+   "left": 24509
+  },
+  {
+   "n": 39450,
+   "R": 100,
+   "sort": 14.2,
+   "hybrid": 14.2,
+   "dp": 256.5,
+   "nodes": 1,
+   "method": "B&B",
+   "left": 24509
+  },
+  {
+   "n": 39450,
+   "R": 120,
+   "sort": 14.2,
+   "hybrid": 15.0,
+   "dp": 309.8,
+   "nodes": 1,
+   "method": "B&B",
+   "left": 24509
+  },
+  {
+   "n": 39450,
+   "R": 150,
+   "sort": 14.2,
+   "hybrid": 16.4,
+   "dp": 495.6,
+   "nodes": 145,
+   "method": "B&B",
+   "left": 30509
+  },
+  {
+   "n": 131500,
+   "R": 40,
+   "sort": 56.9,
+   "hybrid": 34.0,
+   "dp": 170.6,
+   "nodes": 1,
+   "method": "B&B",
+   "left": 28675
+  },
+  {
+   "n": 131500,
+   "R": 60,
+   "sort": 56.9,
+   "hybrid": 63.6,
+   "dp": 518.0,
+   "nodes": 2585,
+   "method": "B&B",
+   "left": 74490
+  },
+  {
+   "n": 131500,
+   "R": 80,
+   "sort": 56.9,
+   "hybrid": 71.1,
+   "dp": 710.8,
+   "nodes": 5,
+   "method": "B&B",
+   "left": 81443
+  },
+  {
+   "n": 131500,
+   "R": 100,
+   "sort": 56.9,
+   "hybrid": 73.3,
+   "dp": 887.8,
+   "nodes": 1,
+   "method": "B&B",
+   "left": 81443
+  },
+  {
+   "n": 131500,
+   "R": 120,
+   "sort": 56.9,
+   "hybrid": 68.0,
+   "dp": 1034.4,
+   "nodes": 1,
+   "method": "B&B",
+   "left": 81443
+  },
+  {
+   "n": 131500,
+   "R": 150,
+   "sort": 56.9,
+   "hybrid": 68.8,
+   "dp": 1576.8,
+   "nodes": 2243,
+   "method": "B&B",
+   "left": 101660
+  }
+ ]
+}

@@ -1,0 +1,374 @@
+{
+ "meta": {
+  "budget": 10000,
+  "limit": 100000,
+  "bnb_only_cap": 30000000,
+  "python": "3.13.13",
+  "made": "2026-11-28 16:44",
+  "note": "시간은 i5-1340P 노트북 측정값(참고용). 노드 수는 컴퓨터와 상관없다. E2~E4 는 합성 데이터(실제 상품 아님)."
+ },
+ "e1": [
+  {
+   "id": "A1",
+   "n": 1315,
+   "R": 20,
+   "cost": 2000,
+   "combo": [
+    "영광C)볶음땅콩100g"
+   ],
+   "hybrid_ms": 0.619,
+   "prep_ms": 0.449,
+   "method": "B&B",
+   "nodes": 1,
+   "left": 223,
+   "bnb_ms": 3.585,
+   "bnb_nodes": 37,
+   "dp_ms": 2.49
+  },
+  {
+   "id": "A2",
+   "n": 1315,
+   "R": 40,
+   "cost": 2700,
+   "combo": [
+    "영광C)볶음땅콩150g"
+   ],
+   "hybrid_ms": 1.016,
+   "prep_ms": 0.609,
+   "method": "B&B",
+   "nodes": 1,
+   "left": 385,
+   "bnb_ms": 3.815,
+   "bnb_nodes": 5,
+   "dp_ms": 4.28
+  },
+  {
+   "id": "A3",
+   "n": 1315,
+   "R": 60,
+   "cost": 4700,
+   "combo": [
+    "영광C)볶음땅콩100g",
+    "영광C)볶음땅콩150g"
+   ],
+   "hybrid_ms": 0.755,
+   "prep_ms": 0.397,
+   "method": "B&B",
+   "nodes": 19,
+   "left": 837,
+   "bnb_ms": 3.762,
+   "bnb_nodes": 41,
+   "dp_ms": 6.61
+  },
+  {
+   "id": "A4",
+   "n": 1315,
+   "R": 100,
+   "cost": 6600,
+   "combo": [
+    "대상)뉴케어올프로틴초코 ×3 (2+1)"
+   ],
+   "hybrid_ms": 0.855,
+   "prep_ms": 0.418,
+   "method": "B&B",
+   "nodes": 1,
+   "left": 902,
+   "bnb_ms": 3.909,
+   "bnb_nodes": 3,
+   "dp_ms": 17.98
+  },
+  {
+   "id": "A5",
+   "n": 1315,
+   "R": 150,
+   "cost": 8800,
+   "combo": [
+    "올덴)멸균우유1L",
+    "대상)뉴케어올프로틴초코 ×3 (2+1)"
+   ],
+   "hybrid_ms": 1.554,
+   "prep_ms": 0.654,
+   "method": "B&B",
+   "nodes": 7,
+   "left": 985,
+   "bnb_ms": 3.734,
+   "bnb_nodes": 7,
+   "dp_ms": 16.47
+  },
+  {
+   "id": "B1",
+   "n": 130,
+   "R": 60,
+   "cost": 6900,
+   "combo": [
+    "바다원)황태채100g"
+   ],
+   "hybrid_ms": 0.144,
+   "prep_ms": 0.039,
+   "method": "B&B",
+   "nodes": 165,
+   "left": 73,
+   "bnb_ms": 0.562,
+   "bnb_nodes": 285,
+   "dp_ms": 0.75
+  },
+  {
+   "id": "B2",
+   "n": 404,
+   "R": 60,
+   "cost": 6600,
+   "combo": [
+    "사조)불닭숯불구이후랑크 ×2 (1+1)",
+    "오뚜기)스파게티컵 ×3 (2+1)"
+   ],
+   "hybrid_ms": 0.461,
+   "prep_ms": 0.131,
+   "method": "B&B",
+   "nodes": 451,
+   "left": 310,
+   "bnb_ms": 1.611,
+   "bnb_nodes": 565,
+   "dp_ms": 2.27
+  },
+  {
+   "id": "B3",
+   "n": 500,
+   "R": 60,
+   "cost": 4700,
+   "combo": [
+    "영광C)볶음땅콩100g",
+    "영광C)볶음땅콩150g"
+   ],
+   "hybrid_ms": 0.333,
+   "prep_ms": 0.175,
+   "method": "B&B",
+   "nodes": 11,
+   "left": 356,
+   "bnb_ms": 1.342,
+   "bnb_nodes": 33,
+   "dp_ms": 3.2
+  },
+  {
+   "id": "B4",
+   "n": 1030,
+   "R": 60,
+   "cost": 4700,
+   "combo": [
+    "영광C)볶음땅콩100g",
+    "영광C)볶음땅콩150g"
+   ],
+   "hybrid_ms": 0.796,
+   "prep_ms": 0.386,
+   "method": "B&B",
+   "nodes": 19,
+   "left": 734,
+   "bnb_ms": 2.904,
+   "bnb_nodes": 41,
+   "dp_ms": 5.95
+  },
+  {
+   "id": "B5",
+   "n": 1315,
+   "R": 60,
+   "cost": 4700,
+   "combo": [
+    "영광C)볶음땅콩100g",
+    "영광C)볶음땅콩150g"
+   ],
+   "hybrid_ms": 0.759,
+   "prep_ms": 0.399,
+   "method": "B&B",
+   "nodes": 19,
+   "left": 837,
+   "bnb_ms": 3.559,
+   "bnb_nodes": 41,
+   "dp_ms": 6.82
+  }
+ ],
+ "e2": [
+  {
+   "n": 1315,
+   "R": 60,
+   "cost": 4700,
+   "prep_ms": 0.4,
+   "hybrid_ms": 0.8,
+   "method": "B&B",
+   "nodes": 19,
+   "left": 837,
+   "dp_after_prep_ms": 7.2,
+   "dp_plain_ms": 7.1
+  },
+  {
+   "n": 1315,
+   "R": 100,
+   "cost": 6600,
+   "prep_ms": 0.4,
+   "hybrid_ms": 0.9,
+   "method": "B&B",
+   "nodes": 1,
+   "left": 902,
+   "dp_after_prep_ms": 17.3,
+   "dp_plain_ms": 14.6
+  },
+  {
+   "n": 13150,
+   "R": 60,
+   "cost": 3790,
+   "prep_ms": 5.2,
+   "hybrid_ms": 9.3,
+   "method": "B&B",
+   "nodes": 113,
+   "left": 7635,
+   "dp_after_prep_ms": 62.5,
+   "dp_plain_ms": 50.8
+  },
+  {
+   "n": 13150,
+   "R": 100,
+   "cost": 5470,
+   "prep_ms": 5.2,
+   "hybrid_ms": 9.0,
+   "method": "B&B",
+   "nodes": 1,
+   "left": 8227,
+   "dp_after_prep_ms": 101.7,
+   "dp_plain_ms": 79.3
+  },
+  {
+   "n": 39450,
+   "R": 60,
+   "cost": 3780,
+   "prep_ms": 14.8,
+   "hybrid_ms": 28.0,
+   "method": "B&B",
+   "nodes": 673,
+   "left": 22617,
+   "dp_after_prep_ms": 258.8,
+   "dp_plain_ms": 148.2
+  },
+  {
+   "n": 39450,
+   "R": 100,
+   "cost": 5290,
+   "prep_ms": 14.8,
+   "hybrid_ms": 31.2,
+   "method": "B&B",
+   "nodes": 1,
+   "left": 24284,
+   "dp_after_prep_ms": 299.5,
+   "dp_plain_ms": 515.6
+  },
+  {
+   "n": 131500,
+   "R": 60,
+   "cost": 3570,
+   "prep_ms": 205.8,
+   "hybrid_ms": 434.7,
+   "method": "B&B",
+   "nodes": 6501,
+   "left": 74423,
+   "dp_after_prep_ms": 2335.5,
+   "dp_plain_ms": 2039.1
+  },
+  {
+   "n": 131500,
+   "R": 100,
+   "cost": 5290,
+   "prep_ms": 205.8,
+   "hybrid_ms": 410.1,
+   "method": "B&B",
+   "nodes": 1,
+   "left": 81000,
+   "dp_after_prep_ms": 3597.3,
+   "dp_plain_ms": 2900.3
+  }
+ ],
+ "e3": [
+  {
+   "n": 100,
+   "R": 81,
+   "cost": 8400,
+   "bnb_only_ms": 85.4,
+   "bnb_only_nodes": 70659,
+   "bnb_only_finished": true,
+   "hybrid_ms": 89.4,
+   "hybrid_method": "B&B",
+   "hybrid_nodes": 70659,
+   "dp_only_ms": 1.3
+  },
+  {
+   "n": 300,
+   "R": 81,
+   "cost": 8400,
+   "bnb_only_ms": 2653.7,
+   "bnb_only_nodes": 2037357,
+   "bnb_only_finished": true,
+   "hybrid_ms": 131.2,
+   "hybrid_method": "DP(안전장치)",
+   "hybrid_nodes": 100000,
+   "dp_only_ms": 3.6
+  },
+  {
+   "n": 1000,
+   "R": 81,
+   "cost": 8400,
+   "bnb_only_ms": 41109.7,
+   "bnb_only_nodes": 30000000,
+   "bnb_only_finished": false,
+   "hybrid_ms": 183.6,
+   "hybrid_method": "DP(안전장치)",
+   "hybrid_nodes": 100000,
+   "dp_only_ms": 11.5
+  },
+  {
+   "n": 3000,
+   "R": 81,
+   "cost": 8400,
+   "bnb_only_ms": 40240.0,
+   "bnb_only_nodes": 30000000,
+   "bnb_only_finished": false,
+   "hybrid_ms": 180.3,
+   "hybrid_method": "DP(안전장치)",
+   "hybrid_nodes": 100000,
+   "dp_only_ms": 37.9
+  }
+ ],
+ "e4": [
+  {
+   "limit": 0,
+   "ms": 11.7,
+   "method": "DP(안전장치)",
+   "cost": 8400
+  },
+  {
+   "limit": 1000,
+   "ms": 12.7,
+   "method": "DP(안전장치)",
+   "cost": 8400
+  },
+  {
+   "limit": 10000,
+   "ms": 31.3,
+   "method": "DP(안전장치)",
+   "cost": 8400
+  },
+  {
+   "limit": 100000,
+   "ms": 149.3,
+   "method": "DP(안전장치)",
+   "cost": 8400
+  },
+  {
+   "limit": 1000000,
+   "ms": 1413.7,
+   "method": "DP(안전장치)",
+   "cost": 8400
+  },
+  {
+   "limit": 3000000,
+   "ms": 4100.6,
+   "method": "DP(안전장치)",
+   "cost": 8400
+  }
+ ]
+}
