@@ -234,7 +234,7 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
   <button type="button" data-tab="find" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>찾기</button>
   <button type="button" data-tab="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>저장<span class="dot" id="dot-saved" hidden></span></button>
   <button type="button" data-tab="cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h2l2 11h10l2-8H7.2"/><circle cx="10" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg>장보기<span class="dot" id="dot-cart" hidden></span></button>
-  <button type="button" data-tab="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.6 4-5.2 7-5.2s5.8 1.6 7 5.2"/></svg>내 정보</button>
+  <button type="button" data-tab="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.6 4-5.2 7-5.2s5.8 1.6 7 5.2"/></svg>정보</button>
 </nav></div>
 <div id="sheet-root"></div>
 <div id="toast-root"></div>
@@ -255,36 +255,13 @@ const GROUP_OF = {}; GROUPS.forEach((g) => g.types.forEach((t) => (GROUP_OF[t] =
 // 장보기 구역: CU 홈페이지의 상품 분류 그대로 (근거: 수집한 CU 상품 목록의 분류값)
 const ZONES = ["간편식사", "식품", "음료", "과자류", "아이스크림"];
 
-// ---- 근거가 있는 기준값 (출처는 아래 SRC, 화면의 '근거 보기'와 docs/기준값_근거.md 에 정리) ----
-const SRC = {
-  iom: { name: "미국 IOM 에너지 필요추정량 식 (2002, 한국인 영양소 섭취기준이 2005년부터 사용)", url: "https://koreascience.kr/article/JAKO202108360693676.page?lang=ko" },
-  iomEq: { name: "IOM 성인 에너지 필요추정량 식과 신체활동 계수 (통계청 캐나다 재수록)", url: "https://www150.statcan.gc.ca/n1/pub/82-003-x/2008004/article/10703/t/5800493-eng.htm" },
-  kdriP: { name: "2020 한국인 영양소 섭취기준 단백질 권장섭취량 0.91g/kg (한국영양학회지 해설)", url: "https://www.koreascience.or.kr/article/JAKO202210242857035.page" },
-  kdri25: { name: "보건복지부 보도자료: 2025 한국인 영양소 섭취기준 개정 (2025-12-31)", url: "https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&act=view&list_no=1488441&tag=&nPage=1" },
-  issn: { name: "ISSN 입장문: 단백질과 운동 (Jäger 외, 2017) — 하루 1.4~2.0g/kg, 1회 0.25g/kg", url: "https://pubmed.ncbi.nlm.nih.gov/28642676/" },
-  hector: { name: "Hector & Phillips (2018) 체중 감량 중 단백질 1.6~2.4g/kg", url: "https://pubmed.ncbi.nlm.nih.gov/29182451/" },
-  murphy: { name: "Murphy, Hector & Phillips (2015) 감량 시 하루 약 500kcal 적자", url: "https://pubmed.ncbi.nlm.nih.gov/25014731/" },
-  who2000: { name: "WHO 당류 지침 (2015): 하루 2,000kcal 성인을 예로 듦", url: "https://who.int/news/item/04-03-2015-who-calls-on-countries-to-reduce-sugars-intake-among-adults-and-children" },
-  cu: { name: "CU 홈페이지 상품 목록 (가격·행사 표시·분류)", url: "https://cu.bgfretail.com/product/product.do?category=product" },
-};
-const PA = { m: { sed: 1.0, low: 1.11, act: 1.25, very: 1.48 }, f: { sed: 1.0, low: 1.12, act: 1.27, very: 1.45 } };
-const ACT = { sed: ["비활동적", "거의 앉아서 생활"], low: ["저활동적", "가벼운 활동 (한국인 평균 수준)"], act: ["활동적", "주 3~5회 운동"], very: ["매우 활동적", "거의 매일 강도 높은 운동"] };
-const GOALS = {
-  gain: { name: "근육 늘리기", f: 1.4, deficit: 0, why: "ISSN 권장 범위 하루 1.4~2.0g/kg의 하한", src: ["issn"] },
-  keep: { name: "건강 유지", f: 0.91, deficit: 0, why: "한국인 영양소 섭취기준 권장섭취량 0.91g/kg", src: ["kdriP"] },
-  lose: { name: "체중 줄이기", f: 1.6, deficit: 500, why: "감량 중 권장 범위 1.6~2.4g/kg의 하한, 칼로리는 하루 500kcal 적게", src: ["hector", "murphy"] },
-};
-const DOSE_PER_KG = 0.25;   // ISSN 1회 단백질 0.25g/kg
 const GRADE_TEXT = { "A": "제품명·용량까지 일치", "B": "제품명 일치, 용량은 추정", "B-": "비슷한 제품명으로 매칭 (오차 가능)" };
 const PAGE = 20, MAX_SHOWN = 200; // 처음 20개, 아래로 내리면 20개씩 더 (최대 200개)
 let SHOWN = PAGE;
 
 // ================= 상태 =================
-// 단백질 목표(R)는 기본값 없이 비워 둔다: 내 정보로 계산하거나 직접 넣는다.
-// 칼로리 최대(b)는 비워 두면 상관없음(null).
-const DEF = { R: null, b: null, noDefR: true, cap: 10000, types: ALL_TYPES.slice(), Q: {}, L: {},
-  pinned: [], excluded: [],
-  profile: { sex: null, age: null, height: null, weight: null, act: "low", goal: "gain", meals: 3 }, saved: [], cart: [], welcomed: false };
+// 단백질 목표(R)는 기본값 없이 비워 두고 사용자가 직접 넣는다. 나머지는 예산과 종류만 고른다.
+const DEF = { R: null, cap: 10000, types: ALL_TYPES.slice(), Q: {}, excluded: [], saved: [], cart: [] };
 let S = load();
 let ITEMS = [], BY_ID = new Map(), META = {};
 let RES = null, CTX = null, TAB = "find";
@@ -297,11 +274,9 @@ function load() {
   try {
     const v = JSON.parse(localStorage.getItem("pcombo.v1") || "null");
     if (v) {
-      // 예전 버전(칼로리 최소 a가 있던 때)의 칼로리 범위는 버리고 '상관없음'으로
-      if ("a" in v) { delete v.a; v.b = null; delete v.lowSugar; delete v.lowNa; delete v.tol; }
-      // 예전 기본값 34g(근거가 약해 없앰)이 그대로 남아 있으면 비운다
-      if (!v.noDefR) { if (v.R === 34 || v.R === 40) v.R = null; v.noDefR = true; }
-      return Object.assign({}, DEF, v, { profile: Object.assign({}, DEF.profile, v.profile || {}) });
+      // 단백질 칸은 열 때마다 비운다. 예전 버전의 칼로리·영양 조건·꼭 넣기·내 정보는 버린다.
+      for (const k of ["a", "b", "L", "pinned", "profile", "welcomed", "noDefR", "lowSugar", "lowNa", "tol"]) delete v[k];
+      return Object.assign({}, JSON.parse(JSON.stringify(DEF)), v, { R: null });
     }
   } catch (e) {}
   return JSON.parse(JSON.stringify(DEF));
@@ -326,26 +301,6 @@ function evBadge(it) { return it.event ? `<span class="badge ev">${esc(it.event)
 function productCount() { return new Set(ITEMS.map((x) => x.g || x.id)).size; }
 // 같은 상품의 모든 행 id (1개 행 + 행사 묶음 행)
 function groupIds(id) { const it = BY_ID.get(id); return it && it.g ? ITEMS.filter((x) => x.g === it.g).map((x) => x.id) : [id]; }
-// 내 정보 → 하루 칼로리(IOM 식), 하루 단백질, 한 끼 목표
-function profileOk(p) { return p.sex && p.age >= 19 && p.age <= 100 && p.height >= 120 && p.height <= 220 && p.weight >= 30 && p.weight <= 200; }
-function eer(p) {
-  const H = p.height / 100, pa = PA[p.sex][p.act];
-  return p.sex === "m" ? 662 - 9.53 * p.age + pa * (15.91 * p.weight + 539.6 * H)
-                       : 354 - 6.91 * p.age + pa * (9.36 * p.weight + 726 * H);
-}
-function plan(goalKey) {
-  const p = S.profile, ok = profileOk(p);
-  const g = GOALS[goalKey || p.goal];
-  const meals = p.meals || 3;
-  if (!ok) return { ok: false, meals };
-  const base = eer(p), dayKcal = base - g.deficit, dayP = p.weight * g.f;
-  const mealK = dayKcal / meals;
-  // 칼로리 최대는 체중 줄이기에만 건다 (감량 = 칼로리 적자). 나머지 목표는 상관없음.
-  return { ok: true, g, meals, base, dayKcal, dayP, R: Math.ceil(dayP / meals), mealK,
-    b: g.deficit ? Math.round(mealK / 10) * 10 : null, dose: p.weight * DOSE_PER_KG };
-}
-const kmax = () => (S.b == null ? Infinity : S.b); // 비어 있으면 칼로리 상관없음
-function srcLinks(keys) { return keys.map((k) => `<a href="${SRC[k].url}" target="_blank" rel="noopener">${esc(SRC[k].name)}</a>`).join("<br>"); }
 function sums(items) {
   const t = { price: 0, pr: 0, kr: 0, carb: 0, fat: 0, sugar: 0, na: 0, p: 0 };
   items.forEach((it) => { for (const k in t) t[k] += it[k] || 0; });
@@ -361,15 +316,14 @@ function compute(more) {
   save();
   const err = validate();
   if (err) { RES = { error: err }; renderResults(); return; }
-  const L = Object.assign({}, S.L);
   const Q = {};
   for (const t in S.Q) if (S.types.includes(t) && S.Q[t] != null) Q[t] = S.Q[t];
   try {
-    // 칼로리 최소는 두지 않는다 (0). 최대는 입력이 없으면 무한대.
+    // 조건은 단백질 하한과 예산(과 종류·개수)뿐이다. 칼로리·영양 조건은 걸지 않는다.
     // 예산 안 모든 조합 중 최저가 순
-    RES = Algo.listCombos(ITEMS, S.types, S.R, 0, kmax(), L, S.cap, SHOWN, Q,
-      { pinned: S.pinned, excluded: S.excluded, timeLimitMs: 4000 });
-    CTX = { L, Q };
+    RES = Algo.listCombos(ITEMS, S.types, S.R, 0, Infinity, {}, S.cap, SHOWN, Q,
+      { excluded: S.excluded, timeLimitMs: 4000 });
+    CTX = { Q };
   } catch (e) { RES = { error: "계산 중 오류가 났어요: " + e.message }; }
   renderResults();
 }
@@ -379,30 +333,17 @@ function loadMore() {
   setTimeout(() => { compute(true); loadMore.busy = false; }, 0);
 }
 function validate() {
-  if (S.R == null || S.R === "" || Number.isNaN(S.R)) return "한 끼 단백질 목표를 넣어 주세요. '내 정보'에 성별·나이·키·체중을 넣으면 근거 있는 값으로 계산해 드려요.";
+  if (S.R == null || S.R === "" || Number.isNaN(S.R)) return "원하는 단백질 양을 입력해 주세요.";
   if (!(S.R >= 1 && S.R <= 300)) return "단백질은 1~300g 사이로 정해 주세요.";
-  if (S.b != null && !(S.b >= 1 && S.b <= 5000)) return "칼로리 최대는 1~5,000kcal 사이로 넣거나 비워 두세요.";
-  if (!S.types.length && !S.pinned.length) return "먹을 종류를 하나 이상 골라 주세요.";
+  if (!S.types.length) return "먹을 종류를 하나 이상 골라 주세요.";
   return "";
 }
 
 // ================= 찾기 탭 =================
-// 목표 칩: 내 정보가 있을 때만 목표 3개(각각 근거 있음)
-function presetList() {
-  if (!profileOk(S.profile)) return [];
-  return Object.keys(GOALS).map((k) => { const pl = plan(k); return { id: k, name: `${GOALS[k].name} ${pl.R}g`, R: pl.R, b: pl.b }; });
-}
 function viewFind() {
-  const presetBtns = presetList().map((p) => `<button type="button" class="chip" data-preset="${p.id}" aria-pressed="${p.R === S.R && p.b === S.b}">${esc(p.name)}</button>`).join("");
-  const welcome = !S.welcomed && !profileOk(S.profile) ? `<div class="card welcome" style="margin-bottom:12px"><p>성별·나이·키·체중을 넣으면 한국인 영양소 섭취기준이 쓰는 식으로 한 끼 단백질을 계산해 드려요. 아래 단백질 칸에 직접 넣어도 돼요.</p>
-    <div style="display:flex;gap:6px"><button class="btn primary" data-go="me">내 정보 넣기</button><button class="btn" data-act="dismiss-welcome" aria-label="닫기">닫기</button></div></div>` : "";
-  return `${welcome}
-  <section class="card goal" aria-label="한 끼 목표">
-    <div class="chips" id="presets">${presetBtns}<button type="button" class="chip" data-sheet="evidence">ⓘ 기준 근거</button></div>
+  return `<section class="card goal" aria-label="조건">
     <div class="row"><span>단백질</span><div><div class="stepper"><button type="button" data-step="R" data-d="-5" aria-label="단백질 5g 줄이기">−</button>
-      <input id="in-R" type="number" inputmode="numeric" value="${S.R == null || Number.isNaN(S.R) ? "" : S.R}" placeholder="예: 30" aria-label="단백질 g"><button type="button" data-step="R" data-d="5" aria-label="단백질 5g 늘리기">+</button></div><span class="unit">g 이상</span></div></div>
-    <div class="row"><span>칼로리</span><div class="kcal-row"><input id="in-b" type="number" inputmode="numeric" value="${S.b == null ? "" : S.b}" placeholder="상관없음" aria-label="칼로리 최대" style="width:96px"><span class="unit">kcal 이하</span>
-      ${S.b != null ? `<button type="button" class="linkbtn" data-act="clear-kmax" style="font-size:.8rem">지우기</button>` : ""}</div></div>
+      <input id="in-R" type="number" inputmode="numeric" value="${S.R == null || Number.isNaN(S.R) ? "" : S.R}" placeholder="입력" aria-label="단백질 g"><button type="button" data-step="R" data-d="5" aria-label="단백질 5g 늘리기">+</button></div><span class="unit">g 이상</span></div></div>
     <div class="row"><span>예산</span><div class="budget"><div class="budget-top"><b id="cap-val">${won(S.cap)}원</b><span class="muted" style="font-size:.78rem">이하</span></div>
       <input id="in-cap" type="range" min="2000" max="30000" step="500" value="${S.cap}" aria-label="예산"></div></div>
   </section>
@@ -416,11 +357,8 @@ function renderFilters() {
   const snack = GROUPS[1].types.every((t) => S.types.includes(t)) && S.types.length === GROUPS[1].types.length;
   const typeLabel = all ? "전체 종류" : meal ? "식사만" : snack ? "간식·음료만" : `${S.types.length}개 종류`;
   const qn = Object.keys(S.Q).filter((t) => S.Q[t] != null && S.types.includes(t)).length;
-  const ln = ["carbMin", "carbMax", "fatMax", "sugarMax", "naMax"].filter((k) => S.L[k] != null).length;
   el.innerHTML = `
     <button type="button" class="chip ${all && !qn ? "" : "on"}" data-sheet="types">${typeLabel}${qn ? ` · 개수 ${qn}` : ""} ▾</button>
-    <button type="button" class="chip ${ln ? "on" : ""}" data-sheet="nutri">영양 조건${ln ? ` <span class="count">${ln}</span>` : ""} ▾</button>
-    <button type="button" class="chip ${S.pinned.length ? "on" : ""}" data-sheet="pin">꼭 넣기${S.pinned.length ? ` <span class="count">${S.pinned.length}</span>` : ""}</button>
     ${S.excluded.length ? `<button type="button" class="chip" data-sheet="excluded">뺀 상품 <span class="count">${S.excluded.length}</span></button>` : ""}`;
 }
 // 조합은 최저가 순 하나로만 보여준다 (탐색 결과 순서 그대로)
@@ -442,9 +380,8 @@ function comboCard(c, rank, best, opts) {
   const idx = c.items.map((it, i) => i).sort((x, y) => c.items[y].price - c.items[x].price);
   const items = idx.map((i) => {
     const it = c.items[i], alts = (c.alts && c.alts[i]) || [];
-    const pinned = S.pinned.includes(it.id);
     return `<button type="button" class="item" data-item="${esc(it.id)}" data-ci="${opts.ci != null ? opts.ci : ""}" data-slot="${i}">${tbadge(it.type)}
-      <span><span class="nm">${esc(it.name)}</span><span class="meta">${pinned ? `<span class="pin-mark">꼭 넣음</span>` : ""}<span>단백질 ${g1(it.pr)}g</span><span>${Math.round(it.kr)}kcal</span>
+      <span><span class="nm">${esc(it.name)}</span><span class="meta"><span>단백질 ${g1(it.pr)}g</span><span>${Math.round(it.kr)}kcal</span>
       ${evBadge(it)}${alts.length ? `<span class="alt">같은 가격 ${alts.length}개 더</span>` : ""}</span></span>
       <span class="pr">${won(it.price)}</span></button>`;
   }).join("");
@@ -471,7 +408,7 @@ function renderResults() {
   const el = $("results"); if (!el) return;
   renderFilters();
   if (!RES) { el.innerHTML = `<div class="skeleton" style="margin-top:22px"></div>`; return; }
-  if (RES.error) { el.innerHTML = `<div class="card empty" style="margin-top:22px"><h3>조건을 확인해 주세요</h3><p class="muted">${esc(RES.error)}</p>${S.R == null || Number.isNaN(S.R) ? `<button class="btn primary" data-go="me">내 정보 넣기</button>` : ""}</div>`; return; }
+  if (RES.error) { el.innerHTML = `<div class="card empty" style="margin-top:22px"><h3>${S.R == null || Number.isNaN(S.R) ? "단백질 양을 정해 주세요" : "조건을 확인해 주세요"}</h3><p class="muted">${esc(RES.error)}</p></div>`; return; }
   const n = RES.combos.length;
   if (!n) {
     el.innerHTML = `<div class="result-head"><h2>조합이 없어요</h2></div>
@@ -501,7 +438,7 @@ function renderResults() {
   }
 }
 
-// ================= 저장·장보기·내 정보 =================
+// ================= 저장·장보기·정보 =================
 function snapshot(c) {
   return { sig: sig(c), at: Date.now(), cost: c.cost, R: S.R,
     items: c.items.map((it) => ({ id: it.id, name: it.name, price: it.price, type: it.type, event: it.event, pr: it.pr, kr: it.kr,
@@ -536,47 +473,10 @@ function viewCart() {
     <div class="actions" style="grid-template-columns:1fr 1fr"><button class="btn" data-act="cart-share">목록 복사</button><button class="btn danger" data-act="cart-clear">${done === S.cart.length ? "다 샀어요, 비우기" : "목록 비우기"}</button></div>
   </div><p class="foot-note">분류는 CU 홈페이지의 상품 분류예요. 실제 진열 위치는 매장마다 다를 수 있어요. 행사 상품은 표시된 개수만큼 담아야 행사 가격이 돼요.</p>`;
 }
-const seg = (key, opts, cur) => `<div class="seg2">${opts.map(([v, l]) => `<button type="button" data-pf="${key}" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${l}</button>`).join("")}</div>`;
-function planOut() {
-  const pl = plan(), p = S.profile;
-  if (!pl.ok) {
-    const miss = [!p.sex && "성별", !(p.age >= 19 && p.age <= 100) && "나이(19~100세)", !(p.height >= 120 && p.height <= 220) && "키(120~220cm)", !(p.weight >= 30 && p.weight <= 200) && "체중(30~200kg)"].filter(Boolean);
-    return `<p class="notice" style="margin:0">${miss.join(", ")}을 넣으면 계산돼요. 식이 성인용이라 19세 이상만 계산해요.</p>`;
-  }
-  const g = pl.g;
-  return `<div style="display:flex;align-items:end;justify-content:space-between;gap:10px;flex-wrap:wrap">
-      <div><div class="muted" style="font-size:.8rem">한 끼 목표</div><div class="big-num">단백질 ${pl.R}g</div><div class="muted" style="font-size:.85rem">${pl.b != null ? `칼로리 ${won(pl.b)}kcal 이하` : "칼로리 상관없음"}</div></div>
-      <button class="btn primary" data-act="use-target">이 목표로 찾기</button></div>
-    <table class="nut"><tbody>
-      <tr><td>하루 에너지 필요추정량</td><td>${won(pl.base)}kcal</td></tr>
-      ${g.deficit ? `<tr><td>감량용 하루 칼로리 (−${g.deficit})</td><td>${won(pl.dayKcal)}kcal</td></tr>` : ""}
-      <tr><td>하루 단백질 (${p.weight}kg × ${g.f}g)</td><td>${g1(pl.dayP)}g</td></tr>
-      <tr><td>한 끼 단백질 (÷ ${pl.meals}끼)</td><td>${pl.R}g</td></tr>
-      ${g.deficit ? `<tr><td>한 끼 칼로리 최대 (÷ ${pl.meals}끼)</td><td>${won(pl.b)}kcal</td></tr>` : ""}
-      <tr><td>참고: 1회 권장 (0.25g/kg)</td><td>${g1(pl.dose)}g</td></tr>
-    </tbody></table>
-    <p class="qnote" style="margin:0">${esc(g.why)}.${g.deficit ? "" : " 칼로리는 제한하지 않아요 (체중 줄이기만 칼로리 최대를 걸어요)."}${pl.R < pl.dose ? ` 한 끼 목표가 1회 권장량(${g1(pl.dose)}g)보다 적어요. 끼니 수를 줄이거나 목표를 바꿔 보세요.` : ""}</p>
-    <p class="qnote" style="margin:0">출처<br>${srcLinks(["iom", "iomEq"].concat(g.src))}</p>`;
-}
 function viewMe() {
-  const p = S.profile;
-  const num = (id, label, unit, v, ph) => `<div class="field"><label for="pf-${id}">${label}</label><div><input id="pf-${id}" data-pfnum="${id}" type="number" inputmode="decimal" value="${v == null ? "" : v}" placeholder="${ph}"><span class="unit">${unit}</span></div></div>`;
   return `<div class="stack">
-    <section class="card stack" aria-label="한 끼 목표 계산">
-      <h2 style="font-size:1.05rem">한 끼 목표 계산</h2>
-      <div><div class="section-title" style="margin-bottom:6px">성별</div>${seg("sex", [["m", "남성"], ["f", "여성"]], p.sex)}</div>
-      ${num("age", "나이", "세", p.age, "예: 22")}${num("height", "키", "cm", p.height, "예: 175")}${num("weight", "체중", "kg", p.weight, "예: 70")}
-      <div><div class="section-title" style="margin-bottom:6px">활동 수준</div>${seg("act", Object.entries(ACT).map(([k, v]) => [k, v[0]]), p.act)}
-        <p class="qnote" style="margin:4px 0 0">${esc(ACT[p.act][1])}. 한국인 영양소 섭취기준은 한국인을 '저활동적'으로 보고 계산해요.</p></div>
-      <div><div class="section-title" style="margin-bottom:6px">목표</div>${seg("goal", Object.entries(GOALS).map(([k, g]) => [k, g.name]), p.goal)}</div>
-      <div><div class="section-title" style="margin-bottom:6px">하루 끼니</div>${seg("meals", [[2, "2끼"], [3, "3끼"], [4, "4끼"]], p.meals)}</div>
-      <div id="pf-out" class="stack">${planOut()}</div>
-      <button class="btn" data-sheet="evidence">모든 기준값의 근거 보기</button>
-      <p class="foot-note" style="margin:0">일반 성인용 참고값이에요. 신장 질환이 있거나 식단 관리를 받고 있다면 전문가와 상의하세요.</p>
-    </section>
     <section class="card stack" aria-label="상품 관리">
       <h2 style="font-size:1.05rem">상품 관리</h2>
-      <button class="btn" data-sheet="pin" style="justify-content:space-between">꼭 넣을 상품 <span class="num">${S.pinned.length}개</span></button>
       <button class="btn" data-sheet="excluded" style="justify-content:space-between">뺀 상품 (안 먹는 것) <span class="num">${S.excluded.length}개</span></button>
     </section>
     <section class="card stack" aria-label="데이터와 계산 방법">
@@ -593,11 +493,8 @@ function openSheet(kind, arg) {
   const root = $("sheet-root");
   let body = "";
   if (kind === "types") body = sheetTypes();
-  else if (kind === "nutri") body = sheetNutri();
-  else if (kind === "pin") body = sheetPin();
   else if (kind === "excluded") body = sheetExcluded();
   else if (kind === "item") body = sheetItem(arg);
-  else if (kind === "evidence") body = sheetEvidence();
   root.innerHTML = `<div class="scrim" data-act="close-sheet"><div class="sheet" role="dialog" aria-modal="true" data-kind="${kind}"><div class="grab"></div>${body}</div></div>`;
   root.dataset.kind = kind; root.dataset.arg = arg ? JSON.stringify(arg) : "";
   const f = root.querySelector("[autofocus]"); if (f) f.focus();
@@ -621,59 +518,9 @@ function sheetTypes() {
     <p class="qnote" style="margin:0">개수를 정하면 그 종류에서 딱 그만큼 담은 조합만 보여줘요. '–'는 상관없음이에요. 1+1·2+1 행사 묶음은 1개로 세요.</p>
     ${grp}<button class="btn primary" data-act="close-sheet">결과 보기</button>`;
 }
-function sheetNutri() {
-  const f = (id, label, unit, v) => `<div class="field"><label for="nt-${id}">${label}</label><div><input id="nt-${id}" data-lim="${id}" type="number" inputmode="numeric" min="0" value="${v == null ? "" : v}" placeholder="상관없음"><span class="unit">${unit}</span></div></div>`;
-  return `${head("영양 조건")}
-    <p class="qnote" style="margin:0">필요한 사람만 쓰는 추가 조건이에요. 조합 전체의 합계에 적용되고, 비우면 상관없어요.</p>
-    ${f("carbMin", "탄수화물 최소", "g", S.L.carbMin)}${f("carbMax", "탄수화물 최대", "g", S.L.carbMax)}${f("fatMax", "지방 최대", "g", S.L.fatMax)}${f("sugarMax", "당류 최대", "g", S.L.sugarMax)}${f("naMax", "나트륨 최대", "mg", S.L.naMax)}
-    <div class="actions" style="grid-template-columns:1fr 1fr"><button class="btn" data-act="clear-lim">모두 지우기</button><button class="btn primary" data-act="close-sheet">결과 보기</button></div>`;
-}
-// 기준값마다 근거와 확인 상태. ok: 출처에서 값 확인 / part: 일부만 확인 / none: 근거 없음(팀 결정 또는 화면 기본값)
-const EVIDENCE = [
-  ["하루 칼로리", "미국 IOM 에너지 필요추정량 식 (성별·나이·키·체중·활동 계수)", "ok", ["iom", "iomEq"],
-    "남: 662 − 9.53×나이 + 활동계수×(15.91×체중 + 539.6×키m), 여: 354 − 6.91×나이 + 활동계수×(9.36×체중 + 726×키m). 활동계수 남 1.0/1.11/1.25/1.48, 여 1.0/1.12/1.27/1.45. 2025 개정판에서 식이 바뀌었는지는 원문 미확인."],
-  ["건강 유지 단백질", "하루 0.91g/kg", "part", ["kdriP", "kdri25"], "2020 섭취기준 권장섭취량. 2025 개정판의 성인 값은 원문 미확인."],
-  ["근육 늘리기 단백질", "하루 1.4g/kg", "ok", ["issn"], "운동하는 사람 권장 범위 1.4~2.0g/kg 중 하한. 최저가를 찾는 문제라 범위 안에서 가장 적은 값을 골랐어요 (팀 선택)."],
-  ["체중 줄이기 단백질", "하루 1.6g/kg", "ok", ["hector"], "감량 중 1.6~2.4g/kg 중 하한. 운동선수 대상 연구예요."],
-  ["체중 줄이기 칼로리 최대", "(필요추정량 − 500kcal) ÷ 끼니 수", "ok", ["murphy"], "근육을 지키며 감량할 때 권한 '중간 정도 적자' 약 500kcal. 근육 늘리기·건강 유지는 칼로리를 제한하지 않아요."],
-  ["끼니로 나누기", "하루 목표 ÷ 끼니 수 (고르게)", "ok", ["issn"], "ISSN은 하루 단백질을 3~4시간 간격으로 고르게 나누라고 권해요. 1회 0.25g/kg은 참고로 보여줘요."],
-  ["칼로리 최소 · 입력이 없을 때", "칼로리 최소 없음, 최대는 비우면 상관없음", "none", [], "팀 결정. 단백질 목표에 집중하고, 사용자가 넣은 조건만 적용해요."],
-  ["내 정보가 없을 때", "단백질 목표 없음 (직접 넣거나 내 정보로 계산)", "none", [], "근거 없는 기본값을 두지 않으려고 비워 둬요."],
-  ["가격 · 1+1·2+1 행사", "CU 홈페이지의 정가와 행사 표시", "ok", ["cu"], "1+1은 정가 1개 값에 2개, 2+1은 정가 2개 값에 3개 (CU 행사 규칙). 행사 상품은 적게 사는 경우도 둬요: 1+1은 1개·2개, 2+1은 1개·2개·3개. 같은 상품은 그중 하나만 조합에 들어가요 (팀 결정)."],
-  ["예산 기본 10,000원 · 범위 2,000~30,000원", "화면 기본값", "none", [], "근거 없음. 사용자가 바로 바꾸는 값이에요."],
-  ["조합 보여주기", "처음 20개, 아래로 내리면 20개씩 더 (최대 200개)", "none", [], "근거 없음. 화면 기본값이에요."],
-];
-const EV_TAG = { ok: ["확인됨", "var(--prot)"], part: ["일부 확인", "var(--carb)"], none: ["근거 없음·팀 결정", "var(--muted)"] };
-function sheetEvidence() {
-  return `${head("기준값과 근거")}
-    <p class="qnote" style="margin:0">앱이 쓰는 모든 숫자와 그 출처예요. '근거 없음'은 팀이 정했거나 사용자가 바꾸는 값이에요.</p>
-    <div class="list">${EVIDENCE.map(([k, v, st, src, note]) => `<div class="ev-row"><div class="ev-top"><b>${esc(k)}</b><span class="badge" style="color:${EV_TAG[st][1]};border-color:currentColor">${EV_TAG[st][0]}</span></div>
-      <div class="ev-val">${esc(v)}</div><div class="qnote">${esc(note)}</div>${src.length ? `<div class="qnote ev-src">${srcLinks(src)}</div>` : ""}</div>`).join("")}</div>
-    <button class="btn primary" data-act="close-sheet">닫기</button>`;
-}
 function itemRow(it, btn) {
   return `<div class="lrow">${tbadge(it.type)}<div><div class="nm">${esc(it.name)}</div><div class="meta">${won(it.price)}원 · 단백질 ${g1(it.pr)}g · ${Math.round(it.kr)}kcal${it.event ? ` · ${esc(it.event)}` : it.promo ? ` · ${esc(it.promo)} 중 ${it.u}개` : ""}</div></div>${btn}</div>`;
 }
-function sheetPin() {
-  const cur = S.pinned.map((id) => BY_ID.get(id)).filter(Boolean);
-  return `${head("꼭 넣을 상품")}
-    <p class="qnote" style="margin:0">먹고 싶은 상품이나 이미 가진 상품을 넣으면, 그걸 포함해서 나머지를 가장 싸게 채워요. 고른 종류와 상관없이 들어가요.</p>
-    ${cur.length ? `<div class="list">${cur.map((it) => itemRow(it, `<button class="btn" data-unpin="${esc(it.id)}">빼기</button>`)).join("")}</div>` : ""}
-    <input class="search" id="pin-q" type="search" placeholder="상품 이름 검색 (예: 닭가슴살, 바나나우유)" autofocus>
-    <div class="list" id="pin-results"></div>`;
-}
-function pinSearch(q) {
-  const el = $("pin-results"); if (!el) return;
-  q = q.trim();
-  if (!q) { el.innerHTML = `<p class="qnote">단백질 많은 상품 추천</p>` + topProtein().map((it) => itemRow(it, pinBtn(it))).join(""); return; }
-  const words = q.split(/\s+/);
-  const inName = (it) => words.every((w) => it.name.includes(w));
-  const hits = ITEMS.filter((it) => words.every((w) => it.name.includes(w) || it.type.includes(w)))
-    .sort((a, b) => inName(b) - inName(a) || b.pr - a.pr).slice(0, 30); // 이름에 다 들어간 것 먼저, 그다음 단백질 많은 순
-  el.innerHTML = hits.length ? hits.map((it) => itemRow(it, pinBtn(it))).join("") : `<p class="qnote">'${esc(q)}'에 맞는 상품이 없어요.</p>`;
-}
-function topProtein() { return ITEMS.filter((it) => !S.excluded.includes(it.id)).slice().sort((a, b) => b.pr / b.price - a.pr / a.price).slice(0, 10); }
-function pinBtn(it) { const on = S.pinned.includes(it.id); return `<button class="btn ${on ? "on" : ""}" data-${on ? "unpin" : "pin"}="${esc(it.id)}">${on ? "넣음" : "넣기"}</button>`; }
 function sheetExcluded() {
   const cur = S.excluded.map((id) => BY_ID.get(id)).filter(Boolean);
   return `${head("뺀 상품")}
@@ -686,7 +533,6 @@ function sheetItem(arg) {
   if (!it) return head("상품");
   const combo = arg.ci != null && RES && RES.combos ? RES.combos[arg.ci] : null;
   const alts = combo && combo.alts ? combo.alts[arg.slot] || [] : [];
-  const pinned = S.pinned.includes(it.id);
   const rows = [["단백질", g1(it.pr) + "g"], ["칼로리", Math.round(it.kr) + "kcal"], ["탄수화물", g1(it.carb) + "g"], ["당류", g1(it.sugar) + "g"], ["지방", g1(it.fat) + "g"], ["나트륨", won(it.na) + "mg"], ["단백질 1g당 가격", it.pr > 0 ? won(it.price / it.pr) + "원" : "–"]];
   return `${head(esc(it.name))}
     <div style="display:flex;gap:10px;align-items:center">${tbadge(it.type)}<div><div class="price" style="font-size:1.4rem">${won(it.price)}<small>원</small></div><div class="muted" style="font-size:.8rem">${esc(it.type)}${it.event ? ` · ${esc(evText(it.event))}` : ""}</div></div></div>
@@ -694,9 +540,8 @@ function sheetItem(arg) {
     <table class="nut"><tbody>${rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("")}</tbody></table>
     <p class="qnote" style="margin:0">영양정보 정확도: ${esc(GRADE_TEXT[it.grade] || it.grade || "–")}${it.event ? ". 행사 묶음 전체 기준 값이에요." : ""}</p>
     ${alts.length ? `<div><div class="section-title" style="margin-bottom:4px">같은 가격으로 바꿔 담기 (${alts.length})</div><div class="list">${alts.map((a) => itemRow(a, `<button class="btn" data-swap="${esc(a.id)}" data-ci="${arg.ci}" data-slot="${arg.slot}">바꾸기</button>`)).join("")}</div>
-      <p class="qnote" style="margin:4px 0 0">바꿔도 조건(단백질·칼로리·영양 조건)을 지키는 상품만 보여줘요.</p></div>` : ""}
-    ${BY_ID.has(it.id) ? `<div class="actions" style="grid-template-columns:1fr 1fr"><button class="btn ${pinned ? "on" : ""}" data-${pinned ? "unpin" : "pin"}="${esc(it.id)}">${pinned ? "꼭 넣기 해제" : "꼭 넣기"}</button>
-      <button class="btn danger" data-exclude="${esc(it.id)}">이 상품 빼기</button></div>` : ""}`;
+      <p class="qnote" style="margin:4px 0 0">바꿔도 조건을 지키는 상품만 보여줘요.</p></div>` : ""}
+    ${BY_ID.has(it.id) ? `<div class="actions" style="grid-template-columns:1fr"><button class="btn danger" data-exclude="${esc(it.id)}">이 상품 빼기</button></div>` : ""}`;
 }
 
 // ================= 공유 =================
@@ -741,17 +586,7 @@ document.addEventListener("click", (e) => {
   if (t.classList.contains("scrim") && e.target !== t) return; // 시트 안쪽 클릭
   if (d.tab) return go(d.tab);
   if (d.go) { closeSheet(); return go(d.go); }
-  if (d.preset) {
-    const p = presetList().find((x) => x.id === d.preset); if (!p) return;
-    if (GOALS[d.preset]) S.profile.goal = d.preset;
-    Object.assign(S, { R: p.R, b: p.b }); return render(), compute();
-  }
-  if (d.pf) {
-    const k = d.pf, v = d.v;
-    S.profile[k] = k === "meals" ? Number(v) : v;
-    save(); return render();
-  }
-  if (d.step) { S[d.step] = Math.max(5, (S[d.step] || 0) + Number(d.d)); $("in-" + d.step).value = S[d.step]; syncPresets(); return schedule(); }
+  if (d.step) { S[d.step] = Math.max(5, (S[d.step] || 0) + Number(d.d)); $("in-" + d.step).value = S[d.step]; return schedule(); }
   if (d.toggle) { S[d.toggle] = !S[d.toggle]; return compute(); }
   if (d.sheet) return openSheet(d.sheet);
   if (d.item) return openSheet("item", { id: d.item, ci: d.ci === "" ? null : Number(d.ci), slot: Number(d.slot), snap: findSnap(d.item) });
@@ -768,24 +603,19 @@ document.addEventListener("click", (e) => {
     else S.Q = {};
     refreshSheet(); return compute();
   }
-  if (d.pin) { // 같은 상품은 한 행만: 1개 행과 행사 묶음 행 중 고른 것만 남긴다
-    const ids = groupIds(d.pin);
-    S.pinned = S.pinned.filter((x) => !ids.includes(x)).concat(d.pin); S.excluded = S.excluded.filter((x) => !ids.includes(x)); toast("꼭 넣을 상품에 넣었어요"); refreshPin(); return compute(); }
-  if (d.unpin) { S.pinned = S.pinned.filter((x) => x !== d.unpin); refreshPin(); return compute(); }
   if (d.exclude) { // 같은 상품의 1개 행·행사 묶음 행을 함께 뺀다
     const ids = groupIds(d.exclude);
-    S.excluded = [...new Set(S.excluded.concat(ids))]; S.pinned = S.pinned.filter((x) => !ids.includes(x)); closeSheet(); toast("이 상품은 이제 안 나와요. 내 정보에서 되살릴 수 있어요"); compute(); return TAB === "find" ? null : render(); }
+    S.excluded = [...new Set(S.excluded.concat(ids))]; closeSheet(); toast("이 상품은 이제 안 나와요. 정보에서 되살릴 수 있어요"); compute(); return TAB === "find" ? null : render(); }
   if (d.unexclude) { const ids = groupIds(d.unexclude); S.excluded = S.excluded.filter((x) => !ids.includes(x)); refreshSheet(); compute(); return TAB === "me" ? render() : null; }
   if (d.swap) {
     const c = RES.combos[Number(d.ci)], slot = Number(d.slot), nw = BY_ID.get(d.swap);
     c.items = c.items.slice(); c.items[slot] = nw;
-    Algo.addAlternatives(c, CTX_cand(), S.R, 0, kmax(), CTX.L, CTX.Q, new Set(S.pinned));
+    Algo.addAlternatives(c, CTX_cand(), S.R, 0, Infinity, {}, CTX.Q, new Set());
     closeSheet(); renderResults(); return toast("바꿔 담았어요");
   }
   const act = d.act;
   if (!act) return;
   if (act === "close-sheet") return closeSheet();
-  if (act === "dismiss-welcome") { S.welcomed = true; save(); return render(); }
   if (act === "save") {
     const c = RES.combos[Number(d.ci)], sg = sig(c);
     if (S.saved.some((x) => x.sig === sg)) { S.saved = S.saved.filter((x) => x.sig !== sg); toast("저장을 취소했어요"); }
@@ -805,38 +635,25 @@ document.addEventListener("click", (e) => {
   if (act === "share") { const c = comboFrom(Number(d.ci), d.sid); if (c) copy(shareText(c.items, c.cost), "조합을 복사했어요. 메신저에 붙여 넣으세요"); return; }
   if (act === "cart-share") return copy("CU 장보기\n" + S.cart.map((x) => `${x.done ? "✓" : "□"} ${x.name}${x.qty > 1 ? " ×" + x.qty : ""} ${won(x.price * x.qty)}원`).join("\n") + `\n합계 ${won(S.cart.reduce((a, x) => a + x.price * x.qty, 0))}원`, "장보기 목록을 복사했어요");
   if (act === "cart-clear") { S.cart = []; save(); return render(); }
-  if (act === "use-target") { const pl = plan(); if (!pl.ok) return; Object.assign(S, { R: pl.R, b: pl.b, welcomed: true }); save(); go("find"); return compute(); }
   if (act === "more") return loadMore();
-  if (act === "clear-kmax") { S.b = null; render(); return compute(); }
-  if (act === "clear-lim") { S.L = {}; refreshSheet(); return compute(); }
   if (act === "clear-excluded") { S.excluded = []; refreshSheet(); return compute(); }
   if (act === "set-cap") { S.cap = Number(d.v); render(); return compute(); }
-  if (act === "widen") { S.types = ALL_TYPES.slice(); S.Q = {}; S.L = {}; S.b = null; S.cap = Math.max(S.cap, 15000); render(); return compute(); }
-  if (act === "reset") { const keep = { welcomed: true }; S = Object.assign(JSON.parse(JSON.stringify(DEF)), keep); save(); render(); compute(); return toast("설정을 지웠어요"); }
+  if (act === "widen") { S.types = ALL_TYPES.slice(); S.Q = {}; S.cap = Math.max(S.cap, 15000); render(); return compute(); }
+  if (act === "reset") { S = JSON.parse(JSON.stringify(DEF)); save(); render(); compute(); return toast("설정을 지웠어요"); }
 });
 function findSnap(id) { for (const s of S.saved) { const it = s.items.find((x) => x.id === id); if (it) return it; } return null; }
 function CTX_cand() {
-  const ex = new Set(S.excluded), pin = new Set(S.pinned);
-  return Algo.usable(ITEMS.filter((it) => S.types.includes(it.type) && !ex.has(it.id) && !pin.has(it.id)), kmax(), CTX.L).filter((it) => it.price <= S.cap);
+  const ex = new Set(S.excluded);
+  return Algo.usable(ITEMS.filter((it) => S.types.includes(it.type) && !ex.has(it.id)), Infinity, {}).filter((it) => it.price <= S.cap);
 }
-function refreshPin() { const r = $("sheet-root"); if (r.dataset.kind === "pin" && r.innerHTML) { const q = $("pin-q") ? $("pin-q").value : ""; openSheet("pin"); $("pin-q").value = q; pinSearch(q); } else refreshSheet(); }
-function syncPresets() { const L = presetList(); document.querySelectorAll("[data-preset]").forEach((b) => { const p = L.find((x) => x.id === b.dataset.preset); b.setAttribute("aria-pressed", String(!!p && p.R === S.R && p.b === S.b)); }); }
 
 document.addEventListener("input", (e) => {
   const el = e.target;
   if (el.id === "in-R") {
     const v = el.value.trim() === "" ? NaN : Number(el.value);
-    S.R = Number.isFinite(v) ? Math.round(v) : NaN; syncPresets(); return schedule();
-  }
-  if (el.id === "in-b") { // 비우면 상관없음
-    const v = el.value.trim();
-    S.b = v === "" ? null : Number.isFinite(Number(v)) ? Math.round(Number(v)) : NaN; syncPresets(); return schedule();
+    S.R = Number.isFinite(v) ? Math.round(v) : NaN; return schedule();
   }
   if (el.id === "in-cap") { S.cap = Number(el.value); $("cap-val").textContent = won(S.cap) + "원"; return schedule(); }
-  if (el.dataset.lim) { const v = el.value.trim(); S.L[el.dataset.lim] = v === "" || Number(v) < 0 ? null : Number(v); return schedule(); }
-  if (el.id === "pin-q") return pinSearch(el.value);
-  // 입력칸은 다시 그리지 않고 계산 결과만 바꿔서, 입력 중인 숫자가 지워지지 않게 한다
-  if (el.dataset.pfnum) { const v = el.value.trim(); S.profile[el.dataset.pfnum] = v === "" ? null : Number(v); save(); const o = $("pf-out"); if (o) o.innerHTML = planOut(); }
 });
 document.addEventListener("change", (e) => {
   const el = e.target;
@@ -847,7 +664,6 @@ document.addEventListener("change", (e) => {
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
 // IntersectionObserver가 없거나 안 불릴 때를 위한 스크롤 확인
 window.addEventListener("scroll", () => { const s = $("more-sentinel"); if (s && s.getBoundingClientRect().top < innerHeight + 200) loadMore(); }, { passive: true });
-document.addEventListener("focusin", (e) => { if (e.target.id === "pin-q" && !$("pin-results").innerHTML) pinSearch(""); });
 
 // ================= 시작 =================
 const DATA = window.__ITEMS__ ? Promise.resolve(window.__ITEMS__) : fetch("items.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
@@ -858,7 +674,7 @@ DATA.then((d) => {
     g: x[15], promo: x[16], u: x[17] || 1 })); // g: 같은 상품의 행끼리 같은 값, promo: 행사 상품을 적게 사는 행이면 "1+1"/"2+1", u: 받는 개수
   BY_ID = new Map(ITEMS.map((it) => [it.id, it]));
   // 데이터가 바뀌어 없어진 상품은 정리
-  S.pinned = S.pinned.filter((id) => BY_ID.has(id)); S.excluded = S.excluded.filter((id) => BY_ID.has(id));
+  S.excluded = S.excluded.filter((id) => BY_ID.has(id));
   S.types = S.types.filter((t) => ALL_TYPES.includes(t));
   $("datatag").textContent = `CU ${META.collected} 가격 · 상품 ${won(productCount())}개`;
   render(); compute();

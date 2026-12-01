@@ -779,7 +779,7 @@ dfs(i, 가격, p, k):
       const free = bnbTopK(pool, R2, cmin2, cmax2, L2, cap2, 1, null, opts.timeLimitMs);
       res.nodes += free.nodes; res.time += free.time;
       if (free.combos.length) {
-        res.reasons.push(`개수 조건을 빼면 ${(free.combos[0].cost + pC).toLocaleString()}원 조합이 있어요. 정한 개수로는 단백질·칼로리·예산을 함께 맞출 수 없어요.`);
+        res.reasons.push(`개수 조건을 빼면 ${(free.combos[0].cost + pC).toLocaleString()}원 조합이 있어요. 정한 개수로는 나머지 조건을 함께 맞출 수 없어요.`);
         return res;
       }
       if (res.reasons.length) return res;
@@ -836,7 +836,7 @@ dfs(i, 가격, p, k):
       if (kcal > cmax) msgs.push(`단백질 ${R}g을 채우려면 칼로리가 최소 약 ${Math.round(kcal)}kcal 필요해서 상한 ${cmax}kcal을 넘어요.`);
     }
     if (!msgs.some((m) => !m.includes("쓸 수 없어요")))
-      msgs.push("남은 상품으로는 단백질·칼로리·선택 조건을 동시에 맞추는 조합이 없어요 (하나를 맞추면 다른 조건을 넘어요).");
+      msgs.push("남은 상품으로는 조건을 동시에 맞추는 조합이 없어요.");
     return msgs;
   }
 
