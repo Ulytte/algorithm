@@ -2,7 +2,6 @@
 """
 웹 페이지를 파일 하나로 묶는다 (더블클릭으로 바로 열리게: 브라우저는 file:// 에서 fetch 를 막으므로 데이터를 페이지 안에 넣는다)
   - web/index.html   + algo.js + items.json        -> web/단백질조합기.html
-  - web/compare.html + algo.js + compare_data.json -> web/알고리즘비교.html
 """
 import json
 import os
@@ -14,9 +13,6 @@ PAGES = [
     ("index.html", "items.json",
      'fetch("items.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })',
      "Promise.resolve(window.__DATA__)", "단백질조합기.html"),
-    ("compare.html", "compare_data.json",
-     'const res = await fetch("compare_data.json");\n  D = await res.json();',
-     "D = window.__DATA__;", "알고리즘비교.html"),
 ]
 
 
@@ -44,13 +40,16 @@ def bundle(page_name, data_name, old_fetch, new_fetch, out_name):
     path = os.path.join(WEB, out_name)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(out)
-    print(f"{path}: {len(out.encode('utf-8')) // 1024}KB")
+    print(f"{os.path.basename(path)}: {len(out.encode('utf-8')) // 1024}KB")
 
 
 def main():
     for args in PAGES:
         if os.path.exists(os.path.join(WEB, args[1])):
             bundle(*args)
+    # 영문 이름 사본 (한글 파일 이름을 못 여는 환경용)
+    with open(os.path.join(WEB, "protein_combo.html"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(read("단백질조합기.html"))
 
 
 if __name__ == "__main__":

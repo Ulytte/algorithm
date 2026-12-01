@@ -1,129 +1,108 @@
 # -*- coding: utf-8 -*-
 """
-정확성 검증: 작은 입력에서 완전 탐색(2^n)과 비교한다.
+정확성 검증
 
-  - DP, B&B: 완전 탐색과 최소 가격이 같아야 한다 (해가 없으면 둘 다 없어야 함).
-  - Greedy: 해를 냈다면 제약을 지켜야 하고, 가격은 최적 이상이어야 한다.
-  - 모든 결과는 common.check 로 합계·제약을 다시 계산해서 확인한다.
+1) 작은 무작위 입력 1,000건: DP, B&B, 조합 목록(list_combos)을 완전탐색과 비교
+2) 실제 데이터 R = 1~300, 예산 10,000원 / 30,000원: DP 와 B&B 와 list_combos 의 최저가가 같은지
+   Greedy 는 해를 냈다면 조건을 지키고 최적보다 싸지 않아야 한다.
 
-입력: 실제 CU 데이터(experiment_items.csv)에서 무작위로 뽑은 n개 + 무작위 조건
 실행: python -I tests/test_algorithms.py
 """
 import os
 import random
 import sys
-from itertools import combinations
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # 윈도 콘솔(cp949)에서 깨짐 방지
-from algorithms import load_items, greedy, dp_solve, bnb, check, Limits, NO_LIMITS, recommend  # noqa: E402
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+from algorithms import Item, bnb, check, dp, greedy, list_combos, load_items  # noqa: E402
+from algorithms.combos import shape                                          # noqa: E402
 
-DATA = os.path.join(ROOT, "data", "selected", "experiment_items.csv")
+
+def random_items(rnd):
+    """행사 없음 / 1+1 / 2+1 상품을 섞은 작은 입력 (상품 1~4개)"""
+    out = []
+    for g in range(rnd.randint(1, 4)):
+        c, p, t = rnd.randint(2, 9) * 100, rnd.randint(0, 11), f"T{rnd.randint(0, 1)}"
+        kind = rnd.choice(["", "1+1", "2+1"])
+        rows = {"": [(1, c, "")], "1+1": [(2, c, ""), (1, c, "1+1")],
+                "2+1": [(3, 2 * c, ""), (1, c, "2+1"), (2, 2 * c, "2+1")]}[kind]
+        for u, price, promo in rows:
+            out.append(Item(f"{g}-{u}", f"상품{g}x{u}", price, p * u, t, f"g{g}", promo, u))
+    return out
 
 
-def brute_force(items, R, c_min, c_max, limits=NO_LIMITS):
-    best = None
-    for r in range(1, len(items) + 1):
-        for comb in combinations(items, r):
-            k = sum(it.kcal for it in comb)
-            if k > c_max or k < c_min or sum(it.protein for it in comb) < R:
+def brute(items, R, B, q):
+    """예산 안의 모든 다중집합. 돌려주는 것: 최저가, 군더더기 없는 조합의 모양 -> 가격"""
+    best, shapes, path = None, {}, []
+
+    def go(i, cost, p):
+        nonlocal best
+        if p >= R and q is None and (best is None or cost < best):
+            best = cost
+        if p >= R and (q is None or sum(x.food_type == "T0" for x in path) == q) \
+                and all((q is not None and x.food_type == "T0") or p - x.protein < R for x in path):
+            shapes[shape(path)] = cost
+        for j in range(i, len(items)):
+            x = items[j]
+            is_q = q is not None and x.food_type == "T0"
+            if cost + x.price > B or (x.protein == 0 and not is_q):
                 continue
-            ex = tuple(sum(getattr(it, a) for it in comb) for a in ("carb", "fat", "sugar", "sodium"))
-            if not limits.satisfied(ex):
+            if x.promo and any(y.promo and y.group == x.group for y in path):
                 continue
-            c = sum(it.price for it in comb)
-            if best is None or c < best:
-                best = c
-    return best
+            if is_q and sum(y.food_type == "T0" for y in path) >= q:
+                continue
+            path.append(x)
+            go(j, cost + x.price, p + x.protein)
+            path.pop()
+
+    go(0, 0, 0)
+    return best, shapes
 
 
-def main(cases=300, seed=2026):
-    all_items = load_items(DATA)
+def small(cases=1000, seed=2026):
     rnd = random.Random(seed)
-    stats = {"cases": 0, "feasible": 0, "greedy_opt": 0, "greedy_worse": 0, "greedy_fail": 0}
+    feas = g_opt = g_worse = g_fail = 0
     for t in range(cases):
-        n = rnd.randint(4, 14)
-        items = rnd.sample(all_items, n)
-        R = rnd.randint(5, 60)
-        c_min = rnd.randint(100, 700)
-        c_max = c_min + rnd.randint(0, 500)
-
-        opt = brute_force(items, R, c_min, c_max)
-        g = greedy(items, R, c_min, c_max)
-        d = dp_solve(items, R, c_min, c_max)
-        b = bnb(items, R, c_min, c_max, initial=g)
-        for res in (g, d, b):
-            check(res, R, c_min, c_max)
-
-        info = f"case {t}: n={n} R={R} C=[{c_min},{c_max}] opt={opt} DP={d.cost} B&B={b.cost} G={g.cost}"
-        assert d.cost == opt, "DP 오답 " + info
-        assert b.cost == opt and b.optimal, "B&B 오답 " + info
-        if opt is None:
-            assert g.cost is None, "Greedy가 없는 해를 냄 " + info
-        else:
-            stats["feasible"] += 1
+        items, R, B = random_items(rnd), rnd.randint(1, 25), rnd.randint(5, 20) * 100
+        best, shapes = brute(items, R, B, None)
+        g, d, b = greedy(items, R, B), dp(items, R, B), bnb(items, R, B)
+        for r in (g, d, b):
+            check(r, R, B)
+        assert d.cost == best and b.cost == best, f"{t}: 완전탐색 {best} DP {d.cost} B&B {b.cost}"
+        q = rnd.choice([None, 1, 2, 3])
+        ref = shapes if q is None else brute(items, R, B, q)[1]
+        mine = list_combos(items, R, B, 10 ** 6, Q={} if q is None else {"T0": q})
+        assert {shape(x): c for c, x in mine} == ref, f"{t}: 조합 목록 불일치"
+        if best is not None:
+            feas += 1
             if g.cost is None:
-                stats["greedy_fail"] += 1
-            elif g.cost == opt:
-                stats["greedy_opt"] += 1
+                g_fail += 1
+            elif g.cost == best:
+                g_opt += 1
             else:
-                assert g.cost > opt, "Greedy가 최적보다 쌈?? " + info
-                stats["greedy_worse"] += 1
-        stats["cases"] += 1
+                assert g.cost > best
+                g_worse += 1
+    print(f"작은 입력 {cases}건: DP·B&B·조합 목록이 완전탐색과 모두 같음 (해가 있는 경우 {feas}건)")
+    print(f"  Greedy: 최적 {g_opt}, 최적보다 비쌈 {g_worse}, 해가 있는데 못 찾음 {g_fail}")
 
-    lines = [f"[기본 조건] 통과: {stats['cases']}개 사례 (해 있는 사례 {stats['feasible']}개)",
-             "  DP, B&B: 모두 완전 탐색과 같은 최소 가격",
-             f"  Greedy: 최적 {stats['greedy_opt']} / 더 비쌈 {stats['greedy_worse']} / 해 못 찾음 {stats['greedy_fail']}"]
 
-    # 선택 조건(탄수화물·지방·당류·나트륨)이 있을 때: B&B 정확성 + Greedy 제약 준수
-    feas = 0
-    for t in range(cases):
-        n = rnd.randint(4, 13)
-        items = rnd.sample(all_items, n)
-        R, c_min = rnd.randint(5, 50), rnd.randint(100, 600)
-        c_max = c_min + rnd.randint(50, 500)
-        lim = Limits(carb_min=rnd.choice([None, rnd.randint(10, 80)]), carb_max=rnd.choice([None, rnd.randint(60, 200)]),
-                     fat_max=rnd.choice([None, rnd.randint(5, 40)]), sugar_max=rnd.choice([None, rnd.randint(5, 40)]),
-                     sodium_max=rnd.choice([None, rnd.randint(300, 2000)]))
-        opt = brute_force(items, R, c_min, c_max, lim)
-        g = greedy(items, R, c_min, c_max, lim)
-        b = bnb(items, R, c_min, c_max, lim, initial=g)
-        check(g, R, c_min, c_max, lim); check(b, R, c_min, c_max, lim)
-        assert b.cost == opt, f"B&B(선택 조건) 오답 case {t}: opt={opt} B&B={b.cost} {lim}"
-        assert g.cost is None or (opt is not None and g.cost >= opt)
-        feas += opt is not None
-    lines.append(f"[선택 조건 포함] 통과: {cases}개 사례 (해 있는 사례 {feas}개) — B&B가 완전 탐색과 모두 일치")
-
-    # 추천(체크리스트 + 대체 조합): 체크 안에서 해가 있으면 체크 밖 상품이 없어야 하고,
-    # 확장한 경우 추가 개수가 최소인지 완전 탐색으로 확인
-    for t in range(100):
-        items = rnd.sample(all_items, rnd.randint(6, 12))
-        types = list({it.food_type for it in items})
-        checked = rnd.sample(types, max(1, len(types) // 2))
-        R, c_min = rnd.randint(5, 40), rnd.randint(100, 500)
-        c_max = c_min + rnd.randint(100, 400)
-        rec = recommend(items, checked, R, c_min, c_max)
-        inside = [it for it in items if it.food_type in checked]
-        opt_in = brute_force(inside, R, c_min, c_max)
-        if opt_in is not None:
-            assert rec.status == "ok" and rec.result.cost == opt_in and not rec.added
-        elif rec.status == "expanded":
-            check(rec.result, R, c_min, c_max)
-            # 완전 탐색: (체크 밖 상품 수, 가격)이 사전식으로 가장 작은 해와 같아야 함
-            best = None
-            for r in range(1, len(items) + 1):
-                for comb in combinations(items, r):
-                    k = sum(it.kcal for it in comb)
-                    if c_min <= k <= c_max and sum(it.protein for it in comb) >= R:
-                        key = (sum(it.food_type not in checked for it in comb), sum(it.price for it in comb))
-                        best = key if best is None or key < best else best
-            assert (len(rec.added), rec.result.cost) == best, f"추천 확장 오답 case {t}: {best} vs {len(rec.added), rec.result.cost}"
-        else:
-            assert brute_force(items, R, c_min, c_max) is None
-    lines.append("[추천] 통과: 100개 사례 — 체크 안 해가 있으면 그대로, 없으면 추가 개수 최소 → 그중 최저가")
-    print("\n".join(lines))
+def real():
+    items = load_items()
+    n = 0
+    for B in (10_000, 30_000):
+        for R in range(1, 301):
+            g, d, b = greedy(items, R, B), dp(items, R, B), bnb(items, R, B)
+            for r in (g, d, b):
+                check(r, R, B)
+            top = list_combos(items, R, B, 1)
+            assert d.cost == b.cost == (top[0][0] if top else None), (R, B, d.cost, b.cost)
+            assert g.cost is None or g.cost >= d.cost
+            n += 1
+    print(f"실제 데이터 {n}건: DP = B&B = 조합 목록 최저가")
 
 
 if __name__ == "__main__":
-    main()
+    small()
+    real()
+    print("모두 통과")

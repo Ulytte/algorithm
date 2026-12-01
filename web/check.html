@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<title>웹·Python 대조</title>
+<h1>웹 앱과 Python 결과 대조</h1>
+<p id="out">계산 중…</p>
+<pre id="bad"></pre>
+<script>
+// algo.js 를 매번 새로 읽는다 (브라우저 캐시의 옛 파일로 비교하지 않게)
+(async () => {
+  const get = (f) => fetch(f, { cache: "no-store" });
+  (0, eval)(await (await get("algo.js")).text());
+  const items = (await (await get("items.json")).json()).items.map((x) => ({ id: x[0], price: x[2], p: x[3], type: x[7], g: x[15], promo: x[16], u: x[17] || 1 }));
+  const cases = await (await get("check_data.json")).json();
+  let same = 0, combos = 0, maxMs = 0, stopped = 0;
+  const bad = [];
+  for (const [R, cap, types, Q, excluded, want] of cases) {
+    const r = Algo.listCombos(items, types, R, cap, 20, Q, { excluded, timeLimitMs: 10000 });
+    maxMs = Math.max(maxMs, r.time); combos += want.length; if (r.stopped) stopped++;
+    const got = JSON.stringify(r.combos.map((c) => [c.cost, c.items.map((it) => it.id)]));
+    if (got === JSON.stringify(want)) same++;
+    else bad.push(JSON.stringify({ R, cap, Q, got: got.slice(0, 200), want: JSON.stringify(want).slice(0, 200) }));
+  }
+  window.CHECK = { total: cases.length, same, combos, maxMs: Math.round(maxMs), stopped };
+  document.getElementById("out").textContent = `${cases.length}건 중 ${same}건 일치 (조합 ${combos}개의 가격·상품·순서), 가장 오래 걸린 계산 ${maxMs.toFixed(0)}ms, 시간 초과 ${stopped}건`;
+  document.getElementById("bad").textContent = bad.slice(0, 5).join("\n");
+})().catch((e) => { document.getElementById("out").textContent = "오류: " + e.message; });
+</script>
+</html>

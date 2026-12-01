@@ -321,8 +321,7 @@ function compute(more) {
   try {
     // 조건은 단백질 하한과 예산(과 종류·개수)뿐이다. 칼로리·영양 조건은 걸지 않는다.
     // 예산 안 모든 조합 중 최저가 순
-    RES = Algo.listCombos(ITEMS, S.types, S.R, 0, Infinity, {}, S.cap, SHOWN, Q,
-      { excluded: S.excluded, timeLimitMs: 4000, repeat: true });
+    RES = Algo.listCombos(ITEMS, S.types, S.R, S.cap, SHOWN, Q, { excluded: S.excluded, timeLimitMs: 4000 });
     CTX = { Q };
   } catch (e) { RES = { error: "계산 중 오류가 났어요: " + e.message }; }
   renderResults();
@@ -612,7 +611,7 @@ document.addEventListener("click", (e) => {
   if (d.swap) {
     const c = RES.combos[Number(d.ci)], slot = Number(d.slot), nw = BY_ID.get(d.swap);
     c.items = c.items.slice(); c.items[slot] = nw;
-    Algo.addAlternatives(c, CTX_cand(), S.R, 0, Infinity, {}, CTX.Q, new Set(), true);
+    Algo.addAlternatives(c, CTX_cand(), S.R, CTX.Q);
     closeSheet(); renderResults(); return toast("바꿔 담았어요");
   }
   const act = d.act;
@@ -646,7 +645,7 @@ document.addEventListener("click", (e) => {
 function findSnap(id) { for (const s of S.saved) { const it = s.items.find((x) => x.id === id); if (it) return it; } return null; }
 function CTX_cand() {
   const ex = new Set(S.excluded);
-  return Algo.usable(ITEMS.filter((it) => S.types.includes(it.type) && !ex.has(it.id)), Infinity, {}).filter((it) => it.price <= S.cap);
+  return ITEMS.filter((it) => S.types.includes(it.type) && !ex.has(it.id) && it.price > 0 && it.price <= S.cap);
 }
 
 document.addEventListener("input", (e) => {

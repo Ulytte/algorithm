@@ -2,55 +2,33 @@
 """
 Greedy (탐욕 알고리즘)
 
-1단계: 단백질 1g당 가격이 싼 순서로, 열량 상한(과 선택 조건 상한)을 넘지 않는 상품을 담는다.
-       단백질 합이 R 이상이 되면 멈춘다.
-2단계: 열량이 아직 C_min 보다 적으면(또는 탄수화물 하한이 모자라면), 남은 상품 중
-       1kcal당 가격이 싼 순서로 상한을 넘지 않게 담는다.
+아직 부족한 단백질이 d 일 때, '부족한 단백질 1g을 채우는 가격' = 가격 / min(단백질, d) 이
+가장 싼 상품을 하나 산다. 목표를 채울 때까지 되풀이한다. 한 번 고른 것은 되돌리지 않는다.
 
-시간 복잡도: 정렬 O(n log n)
-한계: 한 번 담은 상품은 되돌리지 않는다.
-  - 최적보다 비싼 조합을 낼 수 있다.
-  - 해가 있는데도 못 찾을 수 있다 (예: 1단계에서 열량을 너무 써 버려서 2단계가 막히는 경우).
+시간: 한 번 고를 때 상품 n개를 다 보므로 O(n x 고른 횟수). 고른 횟수는 R 이하.
+한계: 최적이 아닐 수 있고, 예산 안에 해가 있어도 못 찾을 수 있다.
 """
 import time
-from .common import finish, usable, NO_LIMITS, ZERO4, add_extra
+from .common import make, usable
 
 
-def greedy(items, R, c_min, c_max, limits=NO_LIMITS):
+def greedy(items, R, B):
     t0 = time.perf_counter()
-    items = usable(items, c_max, limits)
-    chosen, used = [], set()
-    p = k = 0
-    ex = ZERO4
-
-    def fits(it):
-        return k + it.kcal <= c_max and limits.within_upper(add_extra(ex, it.extra()))
-
-    # 1단계: 단백질 채우기 (1g당 가격 오름차순)
-    by_protein = sorted((it for it in items if it.protein > 0), key=lambda it: it.price / it.protein)
-    for it in by_protein:
-        if p >= R:
-            break
-        if fits(it):
-            chosen.append(it); used.add(it.id)
-            p += it.protein; k += it.kcal; ex = add_extra(ex, it.extra())
-
-    # 2단계: 열량 하한(+ 탄수화물 하한) 채우기 (1kcal당 가격 오름차순)
-    def short():
-        return k < c_min or (limits.carb_min is not None and ex[0] < limits.carb_min)
-
-    if p >= R and short():
-        by_kcal = sorted((it for it in items if it.id not in used and it.kcal > 0),
-                         key=lambda it: it.price / it.kcal)
-        for it in by_kcal:
-            if not short():
-                break
-            if fits(it):
-                chosen.append(it); used.add(it.id)
-                p += it.protein; k += it.kcal; ex = add_extra(ex, it.extra())
-
-    t1 = time.perf_counter()
-    if p >= R and c_min <= k <= c_max and limits.satisfied(ex):
-        return finish("Greedy", chosen, t0, t1, optimal=False)
-    return finish("Greedy", None, t0, t1, optimal=False,
-                  note=f"해를 못 찾음 (단백질 {p}g, 열량 {k}kcal에서 멈춤)")
+    cand = usable(items, B)
+    chosen, used, d, ops = [], set(), R, 0
+    while d > 0:
+        best, key = None, None
+        for it in cand:
+            if it.promo and it.group in used:          # 행사 낱개는 한 번만
+                continue
+            ops += 1
+            k = (it.price / min(it.protein, d), it.price)
+            if key is None or k < key:
+                best, key = it, k
+        if best is None:
+            return make("Greedy", [], B, ops, time.perf_counter() - t0)
+        chosen.append(best)
+        d -= best.protein
+        if best.promo:
+            used.add(best.group)
+    return make("Greedy", chosen, B, ops, time.perf_counter() - t0)

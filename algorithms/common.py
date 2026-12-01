@@ -2,156 +2,107 @@
 """
 세 알고리즘이 같이 쓰는 부분: 상품 데이터 읽기, 결과 형식, 해 검증.
 
-문제 정의
-  상품마다 가격 c_i, 단백질 p_i, 열량 k_i 가 있고 각 상품은 최대 1번 고른다(0/1).
-  단백질 합 >= R, C_min <= 열량 합 <= C_max 를 만족하면서 가격 합을 최소화한다.
+문제 (웹 앱과 같다)
+  상품 i 의 가격 c_i, 단백질 p_i, 사는 횟수 x_i (0, 1, 2, ...)
+  단백질 합 >= R, 가격 합 <= B 를 만족하면서 가격 합을 최소화한다. (최소 비용 무한 배낭)
 
-정수화 (세 알고리즘 모두 같은 값을 쓴다 — 공정한 비교를 위해)
-  - 단백질: g 단위 내림 (예: 9.9g -> 9g). 내림이라 실제 단백질은 항상 계산값 이상이다.
-  - 열량: kcal 단위 반올림.
-  DP가 정수 상태를 쓰기 때문에 정한 것이며, 원래 값은 protein_raw / kcal_raw 에 남긴다.
+상품 데이터의 한 행 = 한 번에 사는 단위
+  - 행사 없는 상품: 1행
+  - 1+1 상품: 묶음 행(2개를 1개 값) + 낱개 행(1개)
+  - 2+1 상품: 묶음 행(3개를 2개 값) + 낱개 행(1개, 2개)
+  같은 상품의 낱개 행(promo 값이 있는 행)은 합쳐서 한 번만 쓴다.
+  낱개를 여러 번 사면 묶음을 사는 것보다 싸질 수 없어서, 막아도 최저가는 변하지 않는다.
+
+정수화: 단백질은 g 단위로 내린다 (9.9g -> 9g). 실제 단백질은 항상 계산값 이상이다.
 """
 import csv
 import math
+import os
+from collections import Counter
 from dataclasses import dataclass, field
 from typing import List, Optional
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, "data", "selected", "web_items.csv")   # 웹 앱의 items.json 과 같은 데이터
+INF = float("inf")
 
 
 @dataclass(frozen=True)
 class Item:
-    id: str            # item_id (행사 행은 '상품번호-개수')
+    id: str            # item_id (행사 묶음 행은 '상품번호-개수')
     name: str
-    price: int         # 이 행을 살 때 내는 돈 (행사면 행사 단위 가격)
+    price: int         # 이 행을 한 번 살 때 내는 돈
     protein: int       # g, 내림
-    kcal: int          # kcal, 반올림
-    protein_raw: float
-    kcal_raw: float
-    category: str = ""
-    event: str = ""
     food_type: str = ""
-    carb: float = 0.0       # g
-    fat: float = 0.0        # g
-    sugar: float = 0.0      # g
-    sodium: float = 0.0     # mg
-
-    def extra(self):
-        """선택 조건용 영양성분 (탄수화물, 지방, 당류, 나트륨)"""
-        return (self.carb, self.fat, self.sugar, self.sodium)
-
-
-@dataclass
-class Limits:
-    """
-    사용자가 고르는 선택 조건 (None 이면 그 조건은 안 씀).
-    필수 조건(단백질 R, 열량 C_min~C_max)은 따로 받는다.
-    """
-    carb_min: Optional[float] = None
-    carb_max: Optional[float] = None
-    fat_max: Optional[float] = None
-    sugar_max: Optional[float] = None
-    sodium_max: Optional[float] = None
-
-    def active(self):
-        return any(v is not None for v in (self.carb_min, self.carb_max, self.fat_max, self.sugar_max, self.sodium_max))
-
-    def uppers(self):
-        """(탄수화물, 지방, 당류, 나트륨) 상한. 없으면 무한대."""
-        inf = float("inf")
-        return tuple(inf if v is None else v for v in (self.carb_max, self.fat_max, self.sugar_max, self.sodium_max))
-
-    def within_upper(self, sums):
-        return all(s <= u + 1e-9 for s, u in zip(sums, self.uppers()))
-
-    def satisfied(self, sums):
-        return self.within_upper(sums) and (self.carb_min is None or sums[0] >= self.carb_min - 1e-9)
-
-    def describe(self):
-        parts = []
-        if self.carb_min is not None or self.carb_max is not None:
-            parts.append(f"탄수화물 {self.carb_min or 0:g}~{'' if self.carb_max is None else f'{self.carb_max:g}'}g")
-        for name, v, unit in (("지방", self.fat_max, "g"), ("당류", self.sugar_max, "g"), ("나트륨", self.sodium_max, "mg")):
-            if v is not None:
-                parts.append(f"{name} ≤ {v:g}{unit}")
-        return ", ".join(parts)
-
-
-NO_LIMITS = Limits()
-
-
-def add_extra(a, b):
-    return tuple(x + y for x, y in zip(a, b))
-
-
-ZERO4 = (0.0, 0.0, 0.0, 0.0)
+    group: str = ""    # 같은 상품의 행끼리 같은 값
+    promo: str = ""    # 낱개 행이면 그 행사("1+1"/"2+1"), 아니면 ""
+    units: int = 1     # 받는 개수
+    event: str = ""
+    category: str = ""
+    kcal: int = 0      # 화면 표시용 (조건에는 쓰지 않음)
+    protein_raw: float = 0.0
+    kcal_raw: float = 0.0
+    carb: float = 0.0
+    fat: float = 0.0
+    sugar: float = 0.0
+    sodium: float = 0.0
 
 
 @dataclass
 class Result:
     algo: str
-    cost: Optional[int]                 # 해를 못 찾으면 None
-    items: List[Item] = field(default_factory=list)
+    cost: Optional[int]                 # 예산 안에서 해를 못 찾으면 None
+    items: List[Item] = field(default_factory=list)   # 같은 상품을 여러 번 사면 여러 번 들어간다
     protein: int = 0
-    kcal: int = 0
-    feasible: bool = False
-    optimal: Optional[bool] = None      # 최적이 보장되면 True, 아니면 False/None
+    ops: int = 0                        # 연산 수: Greedy 비교 수 / DP 칸 계산 수 / B&B 방문 노드 수
     time_s: float = 0.0
-    nodes: int = 0                      # B&B 방문 노드 수 / DP 상태 갱신 수 등
-    note: str = ""
 
 
 def _f(x):
     try:
         return float(x)
     except (TypeError, ValueError):
-        return 0.0     # 값이 없으면 0 (실험 데이터는 4개 성분 모두 100% 채워져 있음)
+        return 0.0
 
 
-def load_items(path):
-    """data/selected/experiment_items.csv -> Item 리스트"""
+def load_items(path=DATA):
     items = []
     with open(path, encoding="utf-8-sig") as f:
         for r in csv.DictReader(f):
-            p_raw, k_raw = float(r["protein_g"]), float(r["kcal"])
+            p, k = float(r["protein_g"]), float(r["kcal"])
             items.append(Item(
                 id=r["item_id"], name=r["cu_name"], price=int(float(r["price"])),
-                protein=int(math.floor(p_raw + 1e-9)), kcal=int(round(k_raw)),
-                protein_raw=p_raw, kcal_raw=k_raw,
-                category=r.get("category", ""), event=r.get("event", ""),
-                food_type=r.get("food_type", ""),
+                protein=int(math.floor(p + 1e-9)), food_type=r.get("food_type", ""),
+                group=r.get("group_id") or r["item_id"], promo=r.get("promo") or "",
+                units=int(r.get("units") or 1), event=r.get("event", ""), category=r.get("category", ""),
+                kcal=int(round(k)), protein_raw=p, kcal_raw=k,
                 carb=_f(r.get("carb_g")), fat=_f(r.get("fat_g")),
-                sugar=_f(r.get("sugar_g")), sodium=_f(r.get("sodium_mg")),
-            ))
+                sugar=_f(r.get("sugar_g")), sodium=_f(r.get("sodium_mg"))))
     return items
 
 
-def usable(items, c_max, limits=NO_LIMITS):
-    """혼자서도 열량·선택 상한을 넘는 상품, 가격이 0 이하인 상품은 어떤 해에도 못 들어가므로 미리 뺀다."""
-    return [it for it in items
-            if it.kcal <= c_max and it.price > 0 and limits.within_upper(it.extra())]
+def usable(items, B):
+    """단백질이 0g 이거나 하나만 사도 예산을 넘는 행은 최적해에 들어갈 수 없어서 미리 뺀다."""
+    return [it for it in items if it.protein > 0 and 0 < it.price <= B]
 
 
-def check(result, R, c_min, c_max, limits=NO_LIMITS):
-    """결과가 제약을 지키는지, 합계가 맞는지 다시 계산해서 확인 (알고리즘 버그 잡기용)."""
-    if result.cost is None:
-        return True
-    ids = [it.id for it in result.items]
-    assert len(ids) == len(set(ids)), f"{result.algo}: 같은 상품을 두 번 골랐음"
-    cost = sum(it.price for it in result.items)
-    p = sum(it.protein for it in result.items)
-    k = sum(it.kcal for it in result.items)
-    assert cost == result.cost, f"{result.algo}: 가격 합 불일치 {cost} != {result.cost}"
-    assert p >= R and c_min <= k <= c_max, f"{result.algo}: 제약 위반 P={p} K={k}"
-    ex = ZERO4
-    for it in result.items:
-        ex = add_extra(ex, it.extra())
-    assert limits.satisfied(ex), f"{result.algo}: 선택 조건 위반 {ex}"
-    return True
+def by_ratio(items):
+    """1g당 가격이 싼 순서. 같으면 원래 순서 (나눗셈 오차 없이 비교해도 결과가 같은 안정 정렬)."""
+    return sorted(items, key=lambda it: it.price / it.protein)
 
 
-def finish(algo, chosen, t0, t1, **kw):
-    """고른 상품 목록으로 Result를 만든다."""
-    if chosen is None:
-        return Result(algo, None, time_s=t1 - t0, **kw)
-    return Result(algo, sum(it.price for it in chosen), list(chosen),
-                  sum(it.protein for it in chosen), sum(it.kcal for it in chosen),
-                  True, time_s=t1 - t0, **kw)
+def make(algo, chosen, B, ops, time_s):
+    cost = sum(it.price for it in chosen) if chosen else None
+    if cost is None or cost > B:
+        return Result(algo, None, ops=ops, time_s=time_s)
+    return Result(algo, cost, list(chosen), sum(it.protein for it in chosen), ops, time_s)
+
+
+def check(res, R, B):
+    """결과가 조건을 지키는지 처음부터 다시 계산한다."""
+    if res.cost is None:
+        return
+    assert sum(it.price for it in res.items) == res.cost <= B, f"{res.algo}: 가격 오류"
+    assert sum(it.protein for it in res.items) >= R, f"{res.algo}: 단백질 부족"
+    partial = Counter(it.group for it in res.items if it.promo)
+    assert all(n == 1 for n in partial.values()), f"{res.algo}: 행사 낱개를 두 번 삼"
