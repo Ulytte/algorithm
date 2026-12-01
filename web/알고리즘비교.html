@@ -543,8 +543,13 @@ dfs(i, 가격, p, k):
   //   수량을 정한 유형의 상품은 빼면 개수가 깨지므로, '최소 조합' 확인은 수량을 안 정한 유형의 상품만 한다.
   //   (수량을 정한 상태에서도 '조건 만족하면 멈춤'이 모든 최소 조합을 찾는다는 성질은 그대로 성립)
   //   하한에는 '모자란 개수 x 남은 그 유형 상품 중 최저가'를 더 넣는다 (세 하한 중 최댓값 사용).
-  // 같은 상품(묶음 id g)의 행(1개 / 행사 묶음 등)은 한 조합에 하나만 담는다.
-  function bnbTopK(items, R, cmin, cmax, L, cap, K, Q, timeLimitMs, nodeLimit) {
+  // 같은 상품(묶음 id g)의 행(1개 / 행사 묶음 등)은 한 조합에 하나만 담는다. (repeat=false)
+  // repeat=true: 같은 상품을 여러 개 담을 수 있다. 단백질 하한과 예산만 있는 문제에서만 쓴다.
+  //   - '넣는다' 가지에서 다음 상품으로 넘어가지 않고 같은 상품을 다시 고를 수 있게 한다.
+  //   - 행사 상품의 '적게 사는' 행(promo)은 한 번만: 1+1을 1개씩 두 번 사는 것은 묶음을 두고 손해 보는 구매라서 뺀다.
+  //   - 하한: 남은 상품 중 1g당 가격이 가장 싼 것(정렬돼 있어 order[i])을 부족한 만큼 사는 가격.
+  function bnbTopK(items, R, cmin, cmax, L, cap, K, Q, timeLimitMs, nodeLimit, repeat) {
+    if (repeat && (cmin > 0 || cmax !== INF || active(L || NO_LIMITS))) throw new Error("repeat 는 단백질·예산 조건에서만 쓸 수 있음");
     L = L || NO_LIMITS;
     cap = cap == null ? INF : cap;
     K = K || 20;
@@ -590,13 +595,16 @@ dfs(i, 가격, p, k):
       for (let j = 0; j < m; j++) {
         const lack = need[j] - cnt[j];
         if (lack > 0) {
-          if (sufCnt[j][i] < lack) return INF;
+          if (sufCnt[j][i] < (repeat ? 1 : lack)) return INF;
           lbQ += lack * sufMin[j][i];
         }
       }
       let lbP = 0;
       const d = R - p;
-      if (d > 0) {
+      if (d > 0 && repeat) {
+        if (order[i].p <= 0) return INF;
+        lbP = d * order[i].price / order[i].p;
+      } else if (d > 0) {
         const target = P[i] + d;
         let lo = i + 1, hi = n + 1;
         while (lo < hi) { const mid = (lo + hi) >> 1; if (P[mid] < target) lo = mid + 1; else hi = mid; }
@@ -657,7 +665,8 @@ dfs(i, 가격, p, k):
       // 넣을 수 있는지: 칼로리 상한, 수량을 정한 유형이면 개수가 남았는지,
       // 단백질·칼로리는 이미 채웠고 개수만 모자라면 수량 정한 유형만 (다른 걸 넣으면 군더더기)
       // 같은 상품(묶음 id g)의 다른 행(1개 / 행사 묶음)이 이미 담겼으면 못 넣음
-      const canAdd = k + it.k <= cmax && (j < 0 ? !core : cnt[j] < need[j]) && !(it.g && usedG.has(it.g));
+      const canAdd = k + it.k <= cmax && (j < 0 ? !core : cnt[j] < need[j]) &&
+        (repeat ? (it.p > 0 || j >= 0) && !(it.promo && usedG.has(it.g)) : !(it.g && usedG.has(it.g)));
       if (canAdd) {
         let nex = ex, ok = true;
         if (useExtra) {
@@ -667,9 +676,10 @@ dfs(i, 가격, p, k):
         if (ok) {
           path.push(it);
           if (j >= 0) cnt[j]++;
-          if (it.g) usedG.add(it.g);
-          dfs(i + 1, cost + it.price, p + it.p, k + it.k, nex);
-          if (it.g) usedG.delete(it.g);
+          const mark = it.g && (!repeat || it.promo);
+          if (mark) usedG.add(it.g);
+          dfs(repeat && !it.promo ? i : i + 1, cost + it.price, p + it.p, k + it.k, nex);
+          if (mark) usedG.delete(it.g);
           if (j >= 0) cnt[j]--;
           path.pop();
         }
@@ -686,7 +696,7 @@ dfs(i, 가격, p, k):
   // 같은 가격이라도 단백질·칼로리가 달라서 바꾸면 조건이 깨질 수 있으므로 하나씩 확인한다.
   // 확인하는 것: 단백질 하한, 칼로리 범위, 선택 조건, 최소 조합(군더더기 없음). 같은 유형끼리라 개수 조건은 그대로.
   // pinned: 사용자가 '꼭 넣기'한 상품 id — 바꿔 담기 후보를 만들지 않고, 빼 볼 대상도 아니다.
-  function addAlternatives(combo, cand, R, cmin, cmax, L, Q, pinned) {
+  function addAlternatives(combo, cand, R, cmin, cmax, L, Q, pinned, repeat) {
     pinned = pinned || new Set();
     const inCombo = new Set(combo.items.map((it) => it.id));
     const qset = new Set(Q ? Object.keys(Q).filter((t) => Q[t] != null) : []);
@@ -703,8 +713,8 @@ dfs(i, 가격, p, k):
     // 같은 상품의 다른 행(1개 / 행사 묶음)이 조합에 이미 있으면 바꿔 담기 후보가 아님
     const groupsBut = (idx) => new Set(combo.items.filter((x, j) => j !== idx && x.g).map((x) => x.g));
     combo.alts = combo.items.map((it, idx) => (pinned.has(it.id) ? [] :
-      cand.filter((c) => c.type === it.type && c.price === it.price && (c.u || 1) === (it.u || 1) && !inCombo.has(c.id) &&
-        !(c.g && groupsBut(idx).has(c.g)) &&
+      cand.filter((c) => c.type === it.type && c.price === it.price && (c.u || 1) === (it.u || 1) && (repeat ? c.id !== it.id : !inCombo.has(c.id)) &&
+        !(c.g && (repeat ? c.promo && combo.items.some((x, j) => j !== idx && x.promo && x.g === c.g) : groupsBut(idx).has(c.g))) &&
         ok(combo.items.map((x, j) => (j === idx ? c : x))))));
     return combo;
   }
@@ -758,14 +768,15 @@ dfs(i, 가격, p, k):
       }
     }
 
-    const run = bnbTopK(pool, R2, cmin2, cmax2, L2, cap2, K, Q2, opts.timeLimitMs);
+    const repeat = !!opts.repeat && !pinned.length;
+    const run = bnbTopK(pool, R2, cmin2, cmax2, L2, cap2, K, Q2, opts.timeLimitMs, null, repeat);
     Object.assign(res, { nodes: run.nodes, time: run.time, stopped: run.stopped, note: run.note });
     res.combos = run.combos.map((c) => ({
       cost: c.cost + pC, key: c.key, items: pinned.concat(c.items),
       protein: c.protein + pP, kcal: c.kcal + pK,
     }));
     const cand = usable(pool, cmax, L).filter((it) => cap == null || it.price <= cap);
-    res.combos.forEach((c) => addAlternatives(c, cand, R, cmin, cmax, L, Q, pinnedIds));
+    res.combos.forEach((c) => addAlternatives(c, cand, R, cmin, cmax, L, Q, pinnedIds, repeat));
     if (res.combos.length) return res;
 
     // 없을 때 이유
@@ -774,9 +785,9 @@ dfs(i, 가격, p, k):
       const c2 = usable(pool, cmax2, L2).filter((it) => cap2 == null || it.price <= cap2);
       for (const t of Object.keys(Q2)) {
         const c = c2.filter((it) => it.type === t).length;
-        if (c < Q2[t]) res.reasons.push(`${t}에서 쓸 수 있는 상품이 ${c}개뿐이라 ${Q2[t]}개를 더 고를 수 없어요.`);
+        if (c < (repeat ? Math.min(1, Q2[t]) : Q2[t])) res.reasons.push(`${t}에서 쓸 수 있는 상품이 ${c}개뿐이라 ${Q2[t]}개를 더 고를 수 없어요.`);
       }
-      const free = bnbTopK(pool, R2, cmin2, cmax2, L2, cap2, 1, null, opts.timeLimitMs);
+      const free = bnbTopK(pool, R2, cmin2, cmax2, L2, cap2, 1, null, opts.timeLimitMs, null, repeat);
       res.nodes += free.nodes; res.time += free.time;
       if (free.combos.length) {
         res.reasons.push(`개수 조건을 빼면 ${(free.combos[0].cost + pC).toLocaleString()}원 조합이 있어요. 정한 개수로는 나머지 조건을 함께 맞출 수 없어요.`);
@@ -785,7 +796,7 @@ dfs(i, 가격, p, k):
       if (res.reasons.length) return res;
     }
     if (cap2 != null) {
-      const best = bnbTopK(pool, R2, cmin2, cmax2, L2, null, 1, Q2, opts.timeLimitMs);
+      const best = bnbTopK(pool, R2, cmin2, cmax2, L2, null, 1, Q2, opts.timeLimitMs, null, repeat);
       res.nodes += best.nodes; res.time += best.time;
       if (best.combos.length) {
         res.cheapest = best.combos[0].cost + pC;

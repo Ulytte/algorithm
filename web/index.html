@@ -322,7 +322,7 @@ function compute(more) {
     // 조건은 단백질 하한과 예산(과 종류·개수)뿐이다. 칼로리·영양 조건은 걸지 않는다.
     // 예산 안 모든 조합 중 최저가 순
     RES = Algo.listCombos(ITEMS, S.types, S.R, 0, Infinity, {}, S.cap, SHOWN, Q,
-      { excluded: S.excluded, timeLimitMs: 4000 });
+      { excluded: S.excluded, timeLimitMs: 4000, repeat: true });
     CTX = { Q };
   } catch (e) { RES = { error: "계산 중 오류가 났어요: " + e.message }; }
   renderResults();
@@ -378,12 +378,14 @@ function comboCard(c, rank, best, opts) {
   const pct = (x) => Math.round((x / tot) * 100);
   const ev = c.items.some((it) => it.event);
   const idx = c.items.map((it, i) => i).sort((x, y) => c.items[y].price - c.items[x].price);
-  const items = idx.map((i) => {
-    const it = c.items[i], alts = (c.alts && c.alts[i]) || [];
+  // 같은 상품을 여러 개 담았으면 한 줄에 ×n 으로 보여준다
+  const qty = new Map(); c.items.forEach((it) => qty.set(it.id, (qty.get(it.id) || 0) + 1));
+  const items = idx.filter((i) => c.items.findIndex((x) => x.id === c.items[i].id) === i).map((i) => {
+    const it = c.items[i], n = qty.get(it.id), alts = (c.alts && c.alts[i]) || [];
     return `<button type="button" class="item" data-item="${esc(it.id)}" data-ci="${opts.ci != null ? opts.ci : ""}" data-slot="${i}">${tbadge(it.type)}
-      <span><span class="nm">${esc(it.name)}</span><span class="meta"><span>단백질 ${g1(it.pr)}g</span><span>${Math.round(it.kr)}kcal</span>
+      <span><span class="nm">${esc(it.name)}${n > 1 ? ` <b class="num">×${n}${it.event ? "묶음" : "개"}</b>` : ""}</span><span class="meta"><span>단백질 ${g1(it.pr * n)}g</span><span>${Math.round(it.kr * n)}kcal</span>
       ${evBadge(it)}${alts.length ? `<span class="alt">같은 가격 ${alts.length}개 더</span>` : ""}</span></span>
-      <span class="pr">${won(it.price)}</span></button>`;
+      <span class="pr">${won(it.price * n)}</span></button>`;
   }).join("");
   const savedHit = S.saved.some((x) => x.sig === sig(c));
   return `<li class="card combo ${best ? "best" : ""}">
@@ -482,8 +484,8 @@ function viewMe() {
     <section class="card stack" aria-label="데이터와 계산 방법">
       <h2 style="font-size:1.05rem">데이터와 계산 방법</h2>
       <p style="margin:0;font-size:.88rem">CU 상품 ${won(productCount())}개의 가격(${esc(META.collected || "")} 수집)에 식약처 가공식품 영양성분 DB를 제품명으로 맞췄어요. 묶음 상품, 값이 이상한 상품, 조미료, 가스레인지로 조리해야 하는 상품은 뺐어요.</p>
-      <p style="margin:0;font-size:.88rem">조합은 분기 한정법(Branch &amp; Bound)으로 찾아요. 상품마다 넣을지 말지를 나눠 보되, 지금까지 찾은 조합보다 비싸질 수밖에 없는 갈래는 바로 버려서 1,300개 상품에서도 1초 안에 예산 안 최저가 조합을 ${PAGE}개씩 찾아요.</p>
-      <p style="margin:0;font-size:.88rem">1+1·2+1 행사 표시와 정가는 CU 홈페이지에서 가져왔어요. 행사 상품은 1개만 사거나 행사대로 사는 것 중 하나를 골라요. 1+1은 1개(1개 값) 또는 2개(1개 값), 2+1은 1개(1개 값), 2개(2개 값), 3개(2개 값)예요. 값이 같아도 개수가 다르면 다른 조합으로 보여줘요. 행사는 보통 매월 바뀌어요.</p>
+      <p style="margin:0;font-size:.88rem">조합은 분기 한정법(Branch &amp; Bound)으로 찾아요. 같은 상품도 여러 개 담을 수 있어요. 상품마다 더 넣을지 넘어갈지를 나눠 보되, 지금까지 찾은 조합보다 비싸질 수밖에 없는 갈래는 바로 버려서 1,300개 상품에서도 1초 안에 예산 안 최저가 조합을 ${PAGE}개씩 찾아요.</p>
+      <p style="margin:0;font-size:.88rem">1+1·2+1 행사 표시와 정가는 CU 홈페이지에서 가져왔어요. 행사 상품은 행사 묶음을 여러 번 사거나, 묶음에 낱개를 더해 살 수 있어요. 1+1은 1개(1개 값) 또는 2개(1개 값), 2+1은 1개(1개 값), 2개(2개 값), 3개(2개 값)예요. 값이 같아도 개수가 다르면 다른 조합으로 보여줘요. 행사는 보통 매월 바뀌어요.</p>
       <button class="btn danger" data-act="reset">저장한 설정 모두 지우기</button>
     </section></div>`;
 }
@@ -540,14 +542,14 @@ function sheetItem(arg) {
     <table class="nut"><tbody>${rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("")}</tbody></table>
     <p class="qnote" style="margin:0">영양정보 정확도: ${esc(GRADE_TEXT[it.grade] || it.grade || "–")}${it.event ? ". 행사 묶음 전체 기준 값이에요." : ""}</p>
     ${alts.length ? `<div><div class="section-title" style="margin-bottom:4px">같은 가격으로 바꿔 담기 (${alts.length})</div><div class="list">${alts.map((a) => itemRow(a, `<button class="btn" data-swap="${esc(a.id)}" data-ci="${arg.ci}" data-slot="${arg.slot}">바꾸기</button>`)).join("")}</div>
-      <p class="qnote" style="margin:4px 0 0">바꿔도 조건을 지키는 상품만 보여줘요.</p></div>` : ""}
+      <p class="qnote" style="margin:4px 0 0">바꿔도 조건을 지키는 상품만 보여줘요. 여러 개 담긴 상품은 1개(행사는 1묶음)만 바뀌어요.</p></div>` : ""}
     ${BY_ID.has(it.id) ? `<div class="actions" style="grid-template-columns:1fr"><button class="btn danger" data-exclude="${esc(it.id)}">이 상품 빼기</button></div>` : ""}`;
 }
 
 // ================= 공유 =================
 function shareText(items, cost) {
   const s = sums(items);
-  return `편의점 단백질 조합 (CU ${META.collected} 가격)\n` + items.map((it) => `- ${it.name} ${won(it.price)}원`).join("\n") +
+  return `편의점 단백질 조합 (CU ${META.collected} 가격)\n` + [...new Set(items.map((it) => it.id))].map((id) => { const s = items.filter((x) => x.id === id); return `- ${s[0].name}${s.length > 1 ? ` ×${s.length}${s[0].event ? "묶음" : "개"}` : ""} ${won(s[0].price * s.length)}원`; }).join("\n") +
     `\n합계 ${won(cost)}원 · 단백질 ${g1(s.pr)}g · ${Math.round(s.kr)}kcal`;
 }
 async function copy(text, okMsg) {
@@ -610,7 +612,7 @@ document.addEventListener("click", (e) => {
   if (d.swap) {
     const c = RES.combos[Number(d.ci)], slot = Number(d.slot), nw = BY_ID.get(d.swap);
     c.items = c.items.slice(); c.items[slot] = nw;
-    Algo.addAlternatives(c, CTX_cand(), S.R, 0, Infinity, {}, CTX.Q, new Set());
+    Algo.addAlternatives(c, CTX_cand(), S.R, 0, Infinity, {}, CTX.Q, new Set(), true);
     closeSheet(); renderResults(); return toast("바꿔 담았어요");
   }
   const act = d.act;
